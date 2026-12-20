@@ -153,11 +153,15 @@
       </summary>
       <div class="settings-grid">
         <div class="field">
-          <label>Старт (посадка), с</label>
+          <label>Старт (10 км), с</label>
           <input id="startCost" type="number" inputmode="decimal" min="0" step="1" value="10">
         </div>
         <div class="field">
-          <label>За 1 км, с</label>
+          <label>Включено в старт, км</label>
+          <input id="includedKm" type="number" inputmode="decimal" min="0" step="1" value="10">
+        </div>
+        <div class="field">
+          <label>После 10 км, за 1 км</label>
           <input id="kmRate" type="number" inputmode="decimal" min="0" step="0.5" value="3">
         </div>
         <div class="field">
@@ -188,7 +192,7 @@ let elapsedMs = 0;
 let timerId = null;
 let wakeLock = null;
 
-const STATE_KEY = 'sako_v3_session';
+const STATE_KEY = 'sako_v4_session';
 
 const $km = document.getElementById('km');
 const $time = document.getElementById('time');
@@ -201,16 +205,18 @@ const $gpsText = document.getElementById('gpsText');
 const $start = document.getElementById('start');
 const $stop = document.getElementById('stop');
 
-const $startCost = document.getElementById('startCost');
-const $kmRate    = document.getElementById('kmRate');
-const $jamSpeed  = document.getElementById('jamSpeed');
-const $jamRate   = document.getElementById('jamRate');
+const $startCost  = document.getElementById('startCost');
+const $includedKm = document.getElementById('includedKm');
+const $kmRate     = document.getElementById('kmRate');
+const $jamSpeed   = document.getElementById('jamSpeed');
+const $jamRate    = document.getElementById('jamRate');
 
 const RATE_FIELDS = {
-  sako_v3_startCost: $startCost,
-  sako_v3_kmRate: $kmRate,
-  sako_v3_jamSpeed: $jamSpeed,
-  sako_v3_jamRate: $jamRate,
+  sako_v4_startCost: $startCost,
+  sako_v4_includedKm: $includedKm,
+  sako_v4_kmRate: $kmRate,
+  sako_v4_jamSpeed: $jamSpeed,
+  sako_v4_jamRate: $jamRate,
 };
 
 function numOr(el, fallback) {
@@ -223,8 +229,9 @@ function loadRates() {
     const v = localStorage.getItem(k);
     if (v !== null && v !== '' && !isNaN(parseFloat(v))) el.value = v;
   });
-  if (!$startCost.value) $startCost.value = 10;
-  if (!$kmRate.value) $kmRate.value = 3;
+  if (!$startCost.value)  $startCost.value = 10;
+  if (!$includedKm.value) $includedKm.value = 10;
+  if (!$kmRate.value)     $kmRate.value = 3;
 }
 function saveRates() {
   Object.entries(RATE_FIELDS).forEach(([k, el]) => {
@@ -236,6 +243,7 @@ Object.values(RATE_FIELDS).forEach(el => {
   el.addEventListener('blur', () => {
     if (!el.value || isNaN(parseFloat(el.value))) {
       if (el === $startCost) el.value = 10;
+      else if (el === $includedKm) el.value = 10;
       else if (el === $kmRate) el.value = 3;
       else if (el === $jamRate) el.value = 1;
       else if (el === $jamSpeed) el.value = 10;
@@ -282,23 +290,25 @@ function fmtTime(ms) {
   return `${h}:${m}:${sec}`;
 }
 
-// ПЛАВНЫЙ расчёт: пропорционально за каждый метр и каждую секунду пробки
+// Первые 10 км = 10 сомони. После 10 км — плавно по 3 сомони/км.
 function calcCost() {
   const started = running || pausedByHide || totalMeters > 0 || elapsedMs > 0 || jamMs > 0;
   if (!started) return 0;
 
-  const startCost = numOr($startCost, 10);
-  const kmRate    = numOr($kmRate, 3);
-  const jamRate   = numOr($jamRate, 1);
+  const startCost  = numOr($startCost, 10);
+  const includedKm = numOr($includedKm, 10);
+  const kmRate     = numOr($kmRate, 3);
+  const jamRate    = numOr($jamRate, 1);
 
-  const km = totalMeters / 1000;       // точное значение, без floor
-  const jamMin = jamMs / 60000;        // точные минуты, без floor
+  const km = totalMeters / 1000;
+  const extraKm = Math.max(0, km - includedKm);
+  const jamMin = jamMs / 60000;
 
-  return startCost + km * kmRate + jamMin * jamRate;
+  return startCost + extraKm * kmRate + jamMin * jamRate;
 }
 
 function render() {
-  $km.textContent = (totalMeters / 1000).toFixed(2); // 0.00 км — видно каждые 10 метров
+  $km.textContent = (totalMeters / 1000).toFixed(2);
 
   const elapsed = elapsedMs + (running ? Date.now() - startTime : 0);
   $time.textContent = fmtTime(elapsed);
@@ -310,21 +320,27 @@ function render() {
   $jam.textContent = String(Math.floor(js / 60)).padStart(2,'0') + ':' + String(js % 60).padStart(2,'0');
 
   const cost = calcCost();
-  $costNum.textContent = cost.toFixed(1); // плавно: 10.0 → 10.3 → 10.6 ... 13.0
+  $costNum.textContent = cost.toFixed(1);
 
   if (running || pausedByHide || cost > 0) {
-    const startCost = numOr($startCost, 10);
-    const kmRate = numOr($kmRate, 3);
-    const km = totalMeters / 1000;
-    const jamMin = jamMs / 60000;
+    const startCost  = numOr($startCost, 10);
+    const includedKm = numOr($includedKm, 10);
+    const kmRate     = numOr($kmRate, 3);
+    const km         = totalMeters / 1000;
+    const extraKm    = Math.max(0, km - includedKm);
+    const jamMin     = jamMs / 60000;
 
-    const parts = [`посадка ${startCost}`];
-    if (km >= 0.01) parts.push(`${km.toFixed(2)} км × ${kmRate}`);
+    const parts = [`старт ${startCost} с. (до ${includedKm} км)`];
+    if (extraKm >= 0.01) parts.push(`${extraKm.toFixed(2)} км × ${kmRate} с.`);
     if (jamMin >= 0.01) parts.push(`${jamMin.toFixed(1)} мин пробка`);
 
-    $costSub.textContent = running
-      ? parts.join(' + ')
-      : (pausedByHide ? 'пауза (вы свернули Safari)' : 'итог поездки');
+    if (running) {
+      $costSub.textContent = parts.join(' + ');
+    } else if (pausedByHide) {
+      $costSub.textContent = 'пауза (вы свернули Safari)';
+    } else {
+      $costSub.textContent = 'итог поездки';
+    }
   } else {
     $costSub.textContent = 'нажмите «Старт», чтобы начать';
   }
