@@ -16,229 +16,80 @@
     --green: #22c55e;
     --red: #ef4444;
   }
-
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
   html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; min-height: 100dvh;
   }
-
   body {
     background:
       radial-gradient(1200px 600px at 50% -10%, rgba(251,191,36,0.10), transparent 60%),
       radial-gradient(800px 500px at 100% 100%, rgba(96,165,250,0.08), transparent 60%),
       var(--bg);
-    padding: 16px 14px 40px;
-    display: flex;
-    justify-content: center;
+    padding: 16px 14px 40px; display: flex; justify-content: center;
   }
-
-  .app {
-    width: 100%;
-    max-width: 440px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
+  .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
   .hero {
     position: relative;
     background: linear-gradient(160deg, rgba(251,191,36,0.14), rgba(251,191,36,0.02) 55%);
-    border: 1px solid rgba(251,191,36,0.22);
-    border-radius: 24px;
-    padding: 22px 20px 20px;
-    text-align: center;
-    overflow: hidden;
+    border: 1px solid rgba(251,191,36,0.22); border-radius: 24px;
+    padding: 22px 20px 20px; text-align: center; overflow: hidden;
     box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
   }
-
-  .hero-label {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .hero-cost {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 8px;
-    margin: 6px 0 2px;
-  }
+  .hero-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .hero-cost { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 6px 0 2px; }
   .hero-cost .num {
-    font-size: 68px;
-    line-height: 1;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -0.03em;
     background: linear-gradient(180deg, #fff6d8, var(--accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
     font-variant-numeric: tabular-nums;
   }
-  .hero-cost .cur {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent);
-    opacity: 0.85;
-  }
-
-  .hero-sub {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
+  .hero-cost .cur { font-size: 20px; font-weight: 700; color: var(--accent); opacity: 0.85; }
+  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 2px; min-height: 18px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .stat {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
-    padding: 14px 14px 12px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 2px;
   }
-  .stat .label {
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .stat .value {
-    font-size: 26px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-  }
+  .stat .label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .stat .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .stat .unit { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 3px; }
   .stat.speed .value { color: var(--green); }
   .stat.jam .value { color: var(--red); }
-
-  .controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 2px;
-  }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
   .btn {
-    appearance: none;
-    border: none;
-    border-radius: 16px;
-    padding: 16px 12px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.08s ease, opacity 0.15s ease;
-    font-family: inherit;
+    appearance: none; border: none; border-radius: 16px; padding: 16px 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; gap: 8px; font-family: inherit;
   }
   .btn:active { transform: scale(0.97); }
   .btn svg { width: 18px; height: 18px; }
-
-  .btn-start {
-    background: linear-gradient(180deg, #34d365, #16a34a);
-    color: #04140a;
-    box-shadow: 0 8px 24px rgba(34,197,94,0.28);
-  }
-  .btn-stop {
-    background: linear-gradient(180deg, #f87171, #dc2626);
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(239,68,68,0.25);
-  }
-  .btn-reset {
-    grid-column: span 2;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--card-border);
-    color: var(--text);
-  }
+  .btn-start { background: linear-gradient(180deg, #34d365, #16a34a); color: #04140a; box-shadow: 0 8px 24px rgba(34,197,94,0.28); }
+  .btn-stop { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; box-shadow: 0 8px 24px rgba(239,68,68,0.25); }
+  .btn-reset { grid-column: span 2; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); color: var(--text); }
   .btn:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
-
-  .gps {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 12.5px;
-    color: var(--muted);
-    padding: 4px 0;
-  }
-  .gps .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--muted);
-    box-shadow: 0 0 0 3px rgba(139,147,167,0.15);
-  }
+  .gps { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 4px 0; }
+  .gps .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px rgba(139,147,167,0.15); }
   .gps.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
   .gps.bad .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
-
-  details.settings {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
-    padding: 4px 14px;
-  }
+  details.settings { background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 4px 14px; }
   details.settings summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 12px 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600;
+    color: var(--text); display: flex; align-items: center; justify-content: space-between;
   }
   details.settings summary::-webkit-details-marker { display: none; }
   details.settings summary .chev { transition: transform 0.2s ease; color: var(--muted); }
   details.settings[open] summary .chev { transform: rotate(180deg); }
-
-  .settings-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding-bottom: 14px;
-  }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 14px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label {
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
-  }
+  .field label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .field input {
-    width: 100%;
-    font-size: 16px;
-    font-weight: 600;
-    padding: 11px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--card-border);
-    background: rgba(0,0,0,0.25);
-    color: var(--text);
-    text-align: center;
-    font-family: inherit;
+    width: 100%; font-size: 16px; font-weight: 600; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: var(--text);
+    text-align: center; font-family: inherit;
   }
   .field input:focus { outline: none; border-color: var(--accent); }
-
   .footer-note { text-align: center; font-size: 11px; color: #5b6274; margin-top: 4px; }
 </style>
 </head>
@@ -248,7 +99,7 @@
     <div class="hero">
       <div class="hero-label">Стоимость поездки</div>
       <div class="hero-cost">
-        <span class="num" id="costNum">0</span>
+        <span class="num" id="costNum">0.0</span>
         <span class="cur">сомони</span>
       </div>
       <div class="hero-sub" id="costSub">нажмите «Старт», чтобы начать</div>
@@ -257,7 +108,7 @@
     <div class="stats">
       <div class="stat">
         <span class="label">Расстояние</span>
-        <span class="value"><span id="km">0.0</span><span class="unit">км</span></span>
+        <span class="value"><span id="km">0.00</span><span class="unit">км</span></span>
       </div>
       <div class="stat">
         <span class="label">Время</span>
@@ -320,22 +171,24 @@
       </div>
     </details>
 
-    <div class="footer-note">Работает, пока экран включён</div>
+    <div class="footer-note">Не сворачивайте Safari во время поездки</div>
   </div>
 
 <script>
 let watchId = null;
 let running = false;
+let pausedByHide = false;
 let lastPos = null;
 let lastPosTime = 0;
 let totalMeters = 0;
 let jamMs = 0;
 let hasMoved = false;
-
 let startTime = 0;
 let elapsedMs = 0;
 let timerId = null;
 let wakeLock = null;
+
+const STATE_KEY = 'sako_v3_session';
 
 const $km = document.getElementById('km');
 const $time = document.getElementById('time');
@@ -353,27 +206,62 @@ const $kmRate    = document.getElementById('kmRate');
 const $jamSpeed  = document.getElementById('jamSpeed');
 const $jamRate   = document.getElementById('jamRate');
 
-// Новые ключи v2, чтобы не подтянулись старые настройки
 const RATE_FIELDS = {
-  sako_v2_startCost: $startCost,
-  sako_v2_kmRate: $kmRate,
-  sako_v2_jamSpeed: $jamSpeed,
-  sako_v2_jamRate: $jamRate,
+  sako_v3_startCost: $startCost,
+  sako_v3_kmRate: $kmRate,
+  sako_v3_jamSpeed: $jamSpeed,
+  sako_v3_jamRate: $jamRate,
 };
+
+function numOr(el, fallback) {
+  const n = parseFloat(el.value);
+  return isNaN(n) ? fallback : n;
+}
 
 function loadRates() {
   Object.entries(RATE_FIELDS).forEach(([k, el]) => {
     const v = localStorage.getItem(k);
-    if (v !== null) el.value = v;
+    if (v !== null && v !== '' && !isNaN(parseFloat(v))) el.value = v;
   });
+  if (!$startCost.value) $startCost.value = 10;
+  if (!$kmRate.value) $kmRate.value = 3;
 }
 function saveRates() {
-  Object.entries(RATE_FIELDS).forEach(([k, el]) => localStorage.setItem(k, el.value));
+  Object.entries(RATE_FIELDS).forEach(([k, el]) => {
+    if (el.value !== '' && !isNaN(parseFloat(el.value))) localStorage.setItem(k, el.value);
+  });
 }
 Object.values(RATE_FIELDS).forEach(el => {
   el.addEventListener('input', () => { saveRates(); render(); });
+  el.addEventListener('blur', () => {
+    if (!el.value || isNaN(parseFloat(el.value))) {
+      if (el === $startCost) el.value = 10;
+      else if (el === $kmRate) el.value = 3;
+      else if (el === $jamRate) el.value = 1;
+      else if (el === $jamSpeed) el.value = 10;
+      saveRates();
+      render();
+    }
+  });
 });
 loadRates();
+
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify({
+    totalMeters, jamMs, elapsedMs, hasMoved
+  }));
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    totalMeters = s.totalMeters || 0;
+    jamMs = s.jamMs || 0;
+    elapsedMs = s.elapsedMs || 0;
+    hasMoved = !!s.hasMoved;
+  } catch (e) {}
+}
 
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -394,46 +282,49 @@ function fmtTime(ms) {
   return `${h}:${m}:${sec}`;
 }
 
+// ПЛАВНЫЙ расчёт: пропорционально за каждый метр и каждую секунду пробки
 function calcCost() {
-  const started = running || totalMeters > 0 || jamMs > 0 || elapsedMs > 0;
+  const started = running || pausedByHide || totalMeters > 0 || elapsedMs > 0 || jamMs > 0;
   if (!started) return 0;
 
-  const startCost = parseFloat($startCost.value) || 0;
-  const kmRate    = parseFloat($kmRate.value) || 0;
-  const jamRate   = parseFloat($jamRate.value) || 0;
+  const startCost = numOr($startCost, 10);
+  const kmRate    = numOr($kmRate, 3);
+  const jamRate   = numOr($jamRate, 1);
 
-  const km = totalMeters / 1000;
-  const fullKm = Math.floor(km); // каждый полный 1 км
-  const jamMin = Math.floor(jamMs / 60000);
+  const km = totalMeters / 1000;       // точное значение, без floor
+  const jamMin = jamMs / 60000;        // точные минуты, без floor
 
-  return startCost + fullKm * kmRate + jamMin * jamRate;
+  return startCost + km * kmRate + jamMin * jamRate;
 }
 
 function render() {
-  $km.textContent = (totalMeters / 1000).toFixed(1);
+  $km.textContent = (totalMeters / 1000).toFixed(2); // 0.00 км — видно каждые 10 метров
+
   const elapsed = elapsedMs + (running ? Date.now() - startTime : 0);
   $time.textContent = fmtTime(elapsed);
 
   const hours = elapsed / 3600000;
-  $speed.textContent = hours > 0
-    ? ((totalMeters / 1000) / hours).toFixed(1)
-    : '0.0';
+  $speed.textContent = hours > 0 ? ((totalMeters / 1000) / hours).toFixed(1) : '0.0';
 
   const js = Math.floor(jamMs / 1000);
-  $jam.textContent =
-    String(Math.floor(js / 60)).padStart(2,'0') + ':' +
-    String(js % 60).padStart(2,'0');
+  $jam.textContent = String(Math.floor(js / 60)).padStart(2,'0') + ':' + String(js % 60).padStart(2,'0');
 
-  const cost = Math.round(calcCost());
-  $costNum.textContent = cost;
+  const cost = calcCost();
+  $costNum.textContent = cost.toFixed(1); // плавно: 10.0 → 10.3 → 10.6 ... 13.0
 
-  if (running) {
-    const parts = [];
-    if (totalMeters / 1000 >= 1) parts.push(`${Math.floor(totalMeters/1000)} км`);
-    if (jamMs >= 60000) parts.push(`${Math.floor(jamMs/60000)} мин в пробке`);
-    $costSub.textContent = parts.length ? parts.join(' · ') : 'посадка 10 с. · поездка идёт';
-  } else if (cost > 0) {
-    $costSub.textContent = 'итог поездки';
+  if (running || pausedByHide || cost > 0) {
+    const startCost = numOr($startCost, 10);
+    const kmRate = numOr($kmRate, 3);
+    const km = totalMeters / 1000;
+    const jamMin = jamMs / 60000;
+
+    const parts = [`посадка ${startCost}`];
+    if (km >= 0.01) parts.push(`${km.toFixed(2)} км × ${kmRate}`);
+    if (jamMin >= 0.01) parts.push(`${jamMin.toFixed(1)} мин пробка`);
+
+    $costSub.textContent = running
+      ? parts.join(' + ')
+      : (pausedByHide ? 'пауза (вы свернули Safari)' : 'итог поездки');
   } else {
     $costSub.textContent = 'нажмите «Старт», чтобы начать';
   }
@@ -459,18 +350,19 @@ function onPosition(pos) {
 
   const speedKmh = (d / 1000) / (dt / 3600000);
 
-  if (d >= 5) {
+  if (d >= 3) {
     hasMoved = true;
     totalMeters += d;
   }
 
   if (hasMoved) {
-    const threshold = parseFloat($jamSpeed.value) || 10;
+    const threshold = numOr($jamSpeed, 10);
     if (speedKmh < threshold) jamMs += dt;
   }
 
   lastPos = { lat: latitude, lon: longitude };
   lastPosTime = now;
+  saveState();
   render();
 }
 
@@ -481,32 +373,33 @@ function onError(err) {
 
 async function requestWakeLock() {
   try {
-    if ('wakeLock' in navigator) {
-      wakeLock = await navigator.wakeLock.request('screen');
-    }
+    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
   } catch (e) {}
 }
 
-$start.onclick = () => {
+function startTracking() {
   if (running) return;
   if (!('geolocation' in navigator)) { alert('Геолокация не поддерживается'); return; }
+
   running = true;
+  pausedByHide = false;
   startTime = Date.now();
   lastPos = null;
   lastPosTime = 0;
-  hasMoved = false;
   $start.disabled = true;
   $stop.disabled = false;
   requestWakeLock();
+
   watchId = navigator.geolocation.watchPosition(
     onPosition, onError,
     { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
   );
   timerId = setInterval(render, 200);
+  saveState();
   render();
-};
+}
 
-$stop.onclick = () => {
+function stopTracking(manual = true) {
   if (!running) return;
   elapsedMs += Date.now() - startTime;
   running = false;
@@ -516,22 +409,47 @@ $stop.onclick = () => {
   if (wakeLock) { wakeLock.release(); wakeLock = null; }
   $start.disabled = false;
   $stop.disabled = true;
+  if (manual) pausedByHide = false;
+  saveState();
   render();
-};
+}
+
+$start.onclick = () => startTracking();
+$stop.onclick = () => stopTracking(true);
 
 document.getElementById('reset').onclick = () => {
-  if (running) $stop.click();
+  if (running) stopTracking(true);
   totalMeters = 0;
   elapsedMs = 0;
   jamMs = 0;
   lastPos = null;
   lastPosTime = 0;
   hasMoved = false;
+  pausedByHide = false;
+  localStorage.removeItem(STATE_KEY);
   render();
   $gps.className = 'gps';
   $gpsText.textContent = 'GPS: ожидание…';
 };
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (running) {
+      pausedByHide = true;
+      stopTracking(false);
+    }
+    saveState();
+  } else {
+    requestWakeLock();
+    if (pausedByHide) startTracking();
+    render();
+  }
+});
+
+window.addEventListener('pagehide', saveState);
+window.addEventListener('beforeunload', saveState);
+
+loadState();
 render();
 </script>
 </body>
