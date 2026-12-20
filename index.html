@@ -8,16 +8,13 @@
 <style>
   :root {
     --bg: #0b0d12;
-    --bg-2: #12151d;
     --card: rgba(255,255,255,0.045);
     --card-border: rgba(255,255,255,0.08);
     --text: #eef1f6;
     --muted: #8b93a7;
     --accent: #fbbf24;
-    --accent-2: #f59e0b;
     --green: #22c55e;
     --red: #ef4444;
-    --blue: #60a5fa;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,7 +48,6 @@
     gap: 14px;
   }
 
-  /* --- Главная карточка --- */
   .hero {
     position: relative;
     background: linear-gradient(160deg, rgba(251,191,36,0.14), rgba(251,191,36,0.02) 55%);
@@ -61,15 +57,6 @@
     text-align: center;
     overflow: hidden;
     box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
-  }
-  .hero::after {
-    content: "";
-    position: absolute;
-    inset: -40% -20% auto -20%;
-    height: 140px;
-    background: radial-gradient(closest-side, rgba(251,191,36,0.25), transparent);
-    filter: blur(20px);
-    pointer-events: none;
   }
 
   .hero-label {
@@ -111,7 +98,6 @@
     margin-top: 2px;
   }
 
-  /* --- Сетка показателей --- */
   .stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -142,14 +128,9 @@
     letter-spacing: -0.01em;
   }
   .stat .unit { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 3px; }
-
-  .stat.wide { grid-column: span 2; }
-  .stat.wide .value { font-size: 32px; }
-
   .stat.speed .value { color: var(--green); }
   .stat.jam .value { color: var(--red); }
 
-  /* --- Кнопки --- */
   .controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -163,13 +144,12 @@
     padding: 16px 12px;
     font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.02em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.08s ease, opacity 0.15s ease;
     font-family: inherit;
   }
   .btn:active { transform: scale(0.97); }
@@ -193,7 +173,6 @@
   }
   .btn:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
 
-  /* --- GPS статус --- */
   .gps {
     display: flex;
     align-items: center;
@@ -211,14 +190,11 @@
   .gps.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
   .gps.bad .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
 
-  /* --- Настройки --- */
   details.settings {
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: 18px;
     padding: 4px 14px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
   details.settings summary {
     list-style: none;
@@ -230,13 +206,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    user-select: none;
   }
   details.settings summary::-webkit-details-marker { display: none; }
-  details.settings summary .chev {
-    transition: transform 0.2s ease;
-    color: var(--muted);
-  }
+  details.settings summary .chev { transition: transform 0.2s ease; color: var(--muted); }
   details.settings[open] summary .chev { transform: rotate(180deg); }
 
   .settings-grid {
@@ -245,11 +217,7 @@
     gap: 10px;
     padding-bottom: 14px;
   }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
   .field label {
     font-size: 11px;
     letter-spacing: 0.06em;
@@ -267,33 +235,16 @@
     background: rgba(0,0,0,0.25);
     color: var(--text);
     text-align: center;
-    font-variant-numeric: tabular-nums;
     font-family: inherit;
-    transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .field input:focus {
-    outline: none;
-    border-color: var(--accent);
-    background: rgba(251,191,36,0.06);
-  }
+  .field input:focus { outline: none; border-color: var(--accent); }
 
-  /* Убираем стрелки у number */
-  input[type=number]::-webkit-outer-spin-button,
-  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  input[type=number] { -moz-appearance: textfield; }
-
-  .footer-note {
-    text-align: center;
-    font-size: 11px;
-    color: #5b6274;
-    margin-top: 4px;
-  }
+  .footer-note { text-align: center; font-size: 11px; color: #5b6274; margin-top: 4px; }
 </style>
 </head>
 <body>
   <div class="app">
 
-    <!-- Главная карточка -->
     <div class="hero">
       <div class="hero-label">Стоимость поездки</div>
       <div class="hero-cost">
@@ -303,7 +254,6 @@
       <div class="hero-sub" id="costSub">нажмите «Старт», чтобы начать</div>
     </div>
 
-    <!-- Показатели -->
     <div class="stats">
       <div class="stat">
         <span class="label">Расстояние</span>
@@ -323,7 +273,6 @@
       </div>
     </div>
 
-    <!-- Кнопки -->
     <div class="controls">
       <button class="btn btn-start" id="start">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -341,13 +290,11 @@
       </button>
     </div>
 
-    <!-- Статус GPS -->
     <div class="gps" id="gps">
       <span class="dot"></span>
       <span id="gpsText">GPS: ожидание…</span>
     </div>
 
-    <!-- Настройки -->
     <details class="settings">
       <summary>
         <span>Настройки тарифа</span>
@@ -355,16 +302,12 @@
       </summary>
       <div class="settings-grid">
         <div class="field">
-          <label>Первые 10 км, с</label>
-          <input id="block" type="number" inputmode="decimal" min="0" step="1" value="10">
+          <label>Старт (посадка), с</label>
+          <input id="startCost" type="number" inputmode="decimal" min="0" step="1" value="10">
         </div>
         <div class="field">
-          <label>Шаг, км</label>
-          <input id="stepKm" type="number" inputmode="decimal" min="0.1" step="0.1" value="1.5">
-        </div>
-        <div class="field">
-          <label>За шаг, с</label>
-          <input id="stepCost" type="number" inputmode="decimal" min="0" step="1" value="1">
+          <label>За 1 км, с</label>
+          <input id="kmRate" type="number" inputmode="decimal" min="0" step="0.5" value="3">
         </div>
         <div class="field">
           <label>Порог пробки, км/ч</label>
@@ -378,7 +321,6 @@
     </details>
 
     <div class="footer-note">Работает, пока экран включён</div>
-
   </div>
 
 <script>
@@ -395,8 +337,6 @@ let elapsedMs = 0;
 let timerId = null;
 let wakeLock = null;
 
-const BLOCK_KM = 10;
-
 const $km = document.getElementById('km');
 const $time = document.getElementById('time');
 const $speed = document.getElementById('speed');
@@ -408,15 +348,17 @@ const $gpsText = document.getElementById('gpsText');
 const $start = document.getElementById('start');
 const $stop = document.getElementById('stop');
 
-const $block    = document.getElementById('block');
-const $stepKm   = document.getElementById('stepKm');
-const $stepCost = document.getElementById('stepCost');
-const $jamSpeed = document.getElementById('jamSpeed');
-const $jamRate  = document.getElementById('jamRate');
+const $startCost = document.getElementById('startCost');
+const $kmRate    = document.getElementById('kmRate');
+const $jamSpeed  = document.getElementById('jamSpeed');
+const $jamRate   = document.getElementById('jamRate');
 
+// Новые ключи v2, чтобы не подтянулись старые настройки
 const RATE_FIELDS = {
-  block: $block, stepKm: $stepKm, stepCost: $stepCost,
-  jamSpeed: $jamSpeed, jamRate: $jamRate,
+  sako_v2_startCost: $startCost,
+  sako_v2_kmRate: $kmRate,
+  sako_v2_jamSpeed: $jamSpeed,
+  sako_v2_jamRate: $jamRate,
 };
 
 function loadRates() {
@@ -453,24 +395,18 @@ function fmtTime(ms) {
 }
 
 function calcCost() {
+  const started = running || totalMeters > 0 || jamMs > 0 || elapsedMs > 0;
+  if (!started) return 0;
+
+  const startCost = parseFloat($startCost.value) || 0;
+  const kmRate    = parseFloat($kmRate.value) || 0;
+  const jamRate   = parseFloat($jamRate.value) || 0;
+
   const km = totalMeters / 1000;
-  if (km === 0 && jamMs === 0) return 0;
+  const fullKm = Math.floor(km); // каждый полный 1 км
+  const jamMin = Math.floor(jamMs / 60000);
 
-  const blockCost = parseFloat($block.value) || 0;
-  const stepKm    = parseFloat($stepKm.value) || 1.5;
-  const stepCost  = parseFloat($stepCost.value) || 1;
-  const jamRate   = parseFloat($jamRate.value) || 1;
-
-  let total = 0;
-  if (km <= BLOCK_KM) {
-    total = blockCost;
-  } else {
-    const extra = km - BLOCK_KM;
-    const steps = Math.floor(extra / stepKm);
-    total = blockCost + steps * stepCost;
-  }
-  total += Math.floor(jamMs / 60000) * jamRate;
-  return total;
+  return startCost + fullKm * kmRate + jamMin * jamRate;
 }
 
 function render() {
@@ -490,15 +426,12 @@ function render() {
 
   const cost = Math.round(calcCost());
   $costNum.textContent = cost;
+
   if (running) {
     const parts = [];
-    if (totalMeters / 1000 > BLOCK_KM) {
-      parts.push(`${(totalMeters/1000).toFixed(1)} км`);
-    }
-    if (jamMs >= 60000) {
-      parts.push(`${Math.floor(jamMs/60000)} мин в пробке`);
-    }
-    $costSub.textContent = parts.length ? parts.join(' · ') : 'поездка идёт';
+    if (totalMeters / 1000 >= 1) parts.push(`${Math.floor(totalMeters/1000)} км`);
+    if (jamMs >= 60000) parts.push(`${Math.floor(jamMs/60000)} мин в пробке`);
+    $costSub.textContent = parts.length ? parts.join(' · ') : 'посадка 10 с. · поездка идёт';
   } else if (cost > 0) {
     $costSub.textContent = 'итог поездки';
   } else {
