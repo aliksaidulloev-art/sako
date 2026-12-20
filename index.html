@@ -3,100 +3,402 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d12">
-<title>GPS-счётчик</title>
+<meta name="theme-color" content="#03050c">
+<title>NEO TAXI // Счётчик</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+
   :root {
-    --bg: #0b0d12;
-    --card: rgba(255,255,255,0.045);
-    --card-border: rgba(255,255,255,0.08);
-    --text: #eef1f6;
-    --muted: #8b93a7;
-    --accent: #fbbf24;
-    --green: #22c55e;
-    --red: #ef4444;
+    --bg: #03050c;
+    --cyan: #00f0ff;
+    --violet: #9d4edd;
+    --green: #00ff9d;
+    --red: #ff2a5f;
+    --text: #e8fbff;
+    --muted: #6c8aa3;
+    --card: rgba(8, 16, 32, 0.62);
+    --border: rgba(0, 240, 255, 0.24);
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
   html, body {
-    margin: 0; padding: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased; min-height: 100vh; min-height: 100dvh;
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
   }
+
   body {
     background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(251,191,36,0.10), transparent 60%),
-      radial-gradient(800px 500px at 100% 100%, rgba(96,165,250,0.08), transparent 60%),
+      radial-gradient(900px 500px at 50% -10%, rgba(0,240,255,0.16), transparent 65%),
+      radial-gradient(700px 450px at 100% 100%, rgba(157,78,221,0.20), transparent 65%),
+      radial-gradient(500px 350px at 0% 80%, rgba(0,255,157,0.08), transparent 60%),
       var(--bg);
-    padding: 16px 14px 40px; display: flex; justify-content: center;
+    padding: 16px 14px 40px;
+    display: flex;
+    justify-content: center;
+    position: relative;
   }
-  .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Кибер-сетка на фоне */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    -webkit-mask-image: radial-gradient(circle at 50% 25%, black 10%, transparent 78%);
+    mask-image: radial-gradient(circle at 50% 25%, black 10%, transparent 78%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* --- Главная HUD-карточка --- */
   .hero {
     position: relative;
-    background: linear-gradient(160deg, rgba(251,191,36,0.14), rgba(251,191,36,0.02) 55%);
-    border: 1px solid rgba(251,191,36,0.22); border-radius: 24px;
-    padding: 22px 20px 20px; text-align: center; overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+    background:
+      linear-gradient(155deg, rgba(0,240,255,0.13), rgba(157,78,221,0.09) 55%, rgba(5,10,22,0.85));
+    border: 1px solid rgba(0, 240, 255, 0.38);
+    border-radius: 22px;
+    padding: 24px 18px 22px;
+    text-align: center;
+    overflow: hidden;
+    box-shadow:
+      0 0 34px rgba(0,240,255,0.14),
+      inset 0 0 28px rgba(157,78,221,0.12);
   }
-  .hero-label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .hero-cost { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+
+  /* Уголки HUD */
+  .hero::before, .hero::after {
+    content: "";
+    position: absolute;
+    width: 24px; height: 24px;
+    border: 2px solid var(--cyan);
+    filter: drop-shadow(0 0 6px var(--cyan));
+  }
+  .hero::before {
+    top: 0; left: 0;
+    border-right: none; border-bottom: none;
+    border-radius: 12px 0 0 0;
+  }
+  .hero::after {
+    bottom: 0; right: 0;
+    border-left: none; border-top: none;
+    border-radius: 0 0 12px 0;
+  }
+
+  .hero-scan {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,240,255,0.03) 0px,
+      rgba(0,240,255,0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    opacity: 0.9;
+    font-weight: 600;
+    text-shadow: 0 0 10px rgba(0,240,255,0.5);
+  }
+
+  .hero-cost {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 4px;
+    position: relative;
+  }
+
   .hero-cost .num {
-    font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -0.03em;
-    background: linear-gradient(180deg, #fff6d8, var(--accent));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-family: 'Orbitron', monospace;
+    font-size: 62px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #f2feff;
+    text-shadow:
+      0 0 14px rgba(0,240,255,0.85),
+      0 0 34px rgba(0,240,255,0.45),
+      0 0 60px rgba(157,78,221,0.35);
     font-variant-numeric: tabular-nums;
   }
-  .hero-cost .cur { font-size: 20px; font-weight: 700; color: var(--accent); opacity: 0.85; }
-  .hero-sub { font-size: 13px; color: var(--muted); margin-top: 2px; min-height: 18px; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .hero-cost .cur {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 12px rgba(0,240,255,0.6);
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    color: #8fb7cc;
+    margin-top: 4px;
+    min-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* --- Сетка показателей --- */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
   .stat {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
-    padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 2px;
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 18px rgba(0,240,255,0.05);
   }
-  .stat .label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .stat .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .stat .unit { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 3px; }
-  .stat.speed .value { color: var(--green); }
-  .stat.jam .value { color: var(--red); }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+
+  .stat::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 14px; right: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0.55;
+  }
+
+  .stat .label {
+    font-family: 'Orbitron', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .stat .value {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(0,240,255,0.35);
+  }
+
+  .stat .unit {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-left: 3px;
+  }
+
+  .stat.speed .value {
+    color: var(--green);
+    text-shadow: 0 0 14px rgba(0,255,157,0.55);
+  }
+
+  .stat.jam .value {
+    color: var(--red);
+    text-shadow: 0 0 14px rgba(255,42,95,0.55);
+  }
+
+  /* --- Кнопки --- */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
   .btn {
-    appearance: none; border: none; border-radius: 16px; padding: 16px 12px;
-    font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex;
-    align-items: center; justify-content: center; gap: 8px; font-family: inherit;
+    appearance: none;
+    border: none;
+    padding: 16px 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   }
-  .btn:active { transform: scale(0.97); }
-  .btn svg { width: 18px; height: 18px; }
-  .btn-start { background: linear-gradient(180deg, #34d365, #16a34a); color: #04140a; box-shadow: 0 8px 24px rgba(34,197,94,0.28); }
-  .btn-stop { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; box-shadow: 0 8px 24px rgba(239,68,68,0.25); }
-  .btn-reset { grid-column: span 2; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); color: var(--text); }
-  .btn:disabled { opacity: 0.45; filter: grayscale(0.4); cursor: default; }
-  .gps { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 4px 0; }
-  .gps .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 3px rgba(139,147,167,0.15); }
-  .gps.ok .dot { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
-  .gps.bad .dot { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
-  details.settings { background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 4px 14px; }
+  .btn:active { transform: scale(0.96); }
+  .btn svg { width: 17px; height: 17px; }
+
+  .btn-start {
+    background: linear-gradient(135deg, #00ff9d, #00c8ff);
+    color: #02120c;
+    box-shadow: 0 0 26px rgba(0,255,157,0.45);
+  }
+
+  .btn-stop {
+    background: linear-gradient(135deg, #ff2a5f, #b5179e);
+    color: #fff;
+    box-shadow: 0 0 26px rgba(255,42,95,0.4);
+  }
+
+  .btn-reset {
+    grid-column: span 2;
+    background: rgba(0, 240, 255, 0.07);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+
+  .btn:disabled {
+    opacity: 0.35;
+    filter: grayscale(0.6);
+    cursor: default;
+  }
+
+  /* --- GPS статус --- */
+  .gps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0;
+    letter-spacing: 0.04em;
+  }
+
+  .gps .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted);
+    box-shadow: 0 0 0 3px rgba(108,138,163,0.15);
+  }
+  .gps.ok .dot {
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(0,255,157,0.22), 0 0 12px var(--green);
+  }
+  .gps.bad .dot {
+    background: var(--red);
+    box-shadow: 0 0 0 3px rgba(255,42,95,0.22), 0 0 12px var(--red);
+  }
+
+  /* --- Настройки --- */
+  details.settings {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 4px 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
   details.settings summary {
-    list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600;
-    color: var(--text); display: flex; align-items: center; justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 0;
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   details.settings summary::-webkit-details-marker { display: none; }
-  details.settings summary .chev { transition: transform 0.2s ease; color: var(--muted); }
+  details.settings summary .chev { transition: transform 0.2s ease; color: var(--cyan); }
   details.settings[open] summary .chev { transform: rotate(180deg); }
-  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 14px; }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .field input {
-    width: 100%; font-size: 16px; font-weight: 600; padding: 11px 12px; border-radius: 12px;
-    border: 1px solid var(--card-border); background: rgba(0,0,0,0.25); color: var(--text);
-    text-align: center; font-family: inherit;
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-bottom: 14px;
   }
-  .field input:focus { outline: none; border-color: var(--accent); }
-  .footer-note { text-align: center; font-size: 11px; color: #5b6274; margin-top: 4px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field label {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .field input {
+    width: 100%;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,240,255,0.25);
+    background: rgba(0, 8, 20, 0.55);
+    color: var(--text);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(0,240,255,0.25);
+  }
+
+  .footer-note {
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #476073;
+    margin-top: 4px;
+  }
 </style>
 </head>
 <body>
   <div class="app">
 
     <div class="hero">
+      <div class="hero-scan"></div>
       <div class="hero-label">Стоимость поездки</div>
       <div class="hero-cost">
         <span class="num" id="costNum">0.0</span>
@@ -137,7 +439,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
         </svg>
-        Сбросить
+        Сброс
       </button>
     </div>
 
@@ -148,20 +450,20 @@
 
     <details class="settings">
       <summary>
-        <span>Настройки тарифа</span>
+        <span>Тариф // Настройки</span>
         <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
       <div class="settings-grid">
         <div class="field">
-          <label>Старт (10 км), с</label>
+          <label>Старт (3 км), с</label>
           <input id="startCost" type="number" inputmode="decimal" min="0" step="1" value="10">
         </div>
         <div class="field">
           <label>Включено в старт, км</label>
-          <input id="includedKm" type="number" inputmode="decimal" min="0" step="1" value="10">
+          <input id="includedKm" type="number" inputmode="decimal" min="0" step="0.5" value="3">
         </div>
         <div class="field">
-          <label>После 10 км, за 1 км</label>
+          <label>После 3 км, за 1 км</label>
           <input id="kmRate" type="number" inputmode="decimal" min="0" step="0.5" value="3">
         </div>
         <div class="field">
@@ -175,7 +477,7 @@
       </div>
     </details>
 
-    <div class="footer-note">Не сворачивайте Safari во время поездки</div>
+    <div class="footer-note">System Online // Safari Active</div>
   </div>
 
 <script>
@@ -192,7 +494,8 @@ let elapsedMs = 0;
 let timerId = null;
 let wakeLock = null;
 
-const STATE_KEY = 'sako_v4_session';
+// Новые ключи v5, чтобы старые настройки (10 км) не подтягивались
+const STATE_KEY = 'sako_v5_session';
 
 const $km = document.getElementById('km');
 const $time = document.getElementById('time');
@@ -212,11 +515,11 @@ const $jamSpeed   = document.getElementById('jamSpeed');
 const $jamRate    = document.getElementById('jamRate');
 
 const RATE_FIELDS = {
-  sako_v4_startCost: $startCost,
-  sako_v4_includedKm: $includedKm,
-  sako_v4_kmRate: $kmRate,
-  sako_v4_jamSpeed: $jamSpeed,
-  sako_v4_jamRate: $jamRate,
+  sako_v5_startCost: $startCost,
+  sako_v5_includedKm: $includedKm,
+  sako_v5_kmRate: $kmRate,
+  sako_v5_jamSpeed: $jamSpeed,
+  sako_v5_jamRate: $jamRate,
 };
 
 function numOr(el, fallback) {
@@ -230,20 +533,22 @@ function loadRates() {
     if (v !== null && v !== '' && !isNaN(parseFloat(v))) el.value = v;
   });
   if (!$startCost.value)  $startCost.value = 10;
-  if (!$includedKm.value) $includedKm.value = 10;
+  if (!$includedKm.value) $includedKm.value = 3;
   if (!$kmRate.value)     $kmRate.value = 3;
 }
+
 function saveRates() {
   Object.entries(RATE_FIELDS).forEach(([k, el]) => {
     if (el.value !== '' && !isNaN(parseFloat(el.value))) localStorage.setItem(k, el.value);
   });
 }
+
 Object.values(RATE_FIELDS).forEach(el => {
   el.addEventListener('input', () => { saveRates(); render(); });
   el.addEventListener('blur', () => {
     if (!el.value || isNaN(parseFloat(el.value))) {
       if (el === $startCost) el.value = 10;
-      else if (el === $includedKm) el.value = 10;
+      else if (el === $includedKm) el.value = 3;
       else if (el === $kmRate) el.value = 3;
       else if (el === $jamRate) el.value = 1;
       else if (el === $jamSpeed) el.value = 10;
@@ -259,6 +564,7 @@ function saveState() {
     totalMeters, jamMs, elapsedMs, hasMoved
   }));
 }
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STATE_KEY);
@@ -290,13 +596,13 @@ function fmtTime(ms) {
   return `${h}:${m}:${sec}`;
 }
 
-// Первые 10 км = 10 сомони. После 10 км — плавно по 3 сомони/км.
+// Первые 3 км = 10 сомони. После 3 км — плавно 3 с/км. Пробка плавно 1 с/мин.
 function calcCost() {
   const started = running || pausedByHide || totalMeters > 0 || elapsedMs > 0 || jamMs > 0;
   if (!started) return 0;
 
   const startCost  = numOr($startCost, 10);
-  const includedKm = numOr($includedKm, 10);
+  const includedKm = numOr($includedKm, 3);
   const kmRate     = numOr($kmRate, 3);
   const jamRate    = numOr($jamRate, 1);
 
@@ -324,7 +630,7 @@ function render() {
 
   if (running || pausedByHide || cost > 0) {
     const startCost  = numOr($startCost, 10);
-    const includedKm = numOr($includedKm, 10);
+    const includedKm = numOr($includedKm, 3);
     const kmRate     = numOr($kmRate, 3);
     const km         = totalMeters / 1000;
     const extraKm    = Math.max(0, km - includedKm);
@@ -337,7 +643,7 @@ function render() {
     if (running) {
       $costSub.textContent = parts.join(' + ');
     } else if (pausedByHide) {
-      $costSub.textContent = 'пауза (вы свернули Safari)';
+      $costSub.textContent = 'пауза // safari свернут';
     } else {
       $costSub.textContent = 'итог поездки';
     }
@@ -349,7 +655,7 @@ function render() {
 function onPosition(pos) {
   const { latitude, longitude, accuracy } = pos.coords;
   $gps.className = 'gps ok';
-  $gpsText.textContent = `GPS: OK · точность ±${Math.round(accuracy)} м`;
+  $gpsText.textContent = `GPS: ONLINE · ±${Math.round(accuracy)} м`;
   if (!running) return;
   if (accuracy > 50) return;
 
