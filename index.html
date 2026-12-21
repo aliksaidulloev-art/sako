@@ -35,6 +35,10 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 .card{margin-top:12px;background:var(--panel);border-radius:10px;padding:12px}
 .row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
 #clear{margin-top:12px;padding:10px;font-size:14px;background:var(--bg)}
+.mb{display:block;width:auto;padding:10px 12px;font-size:15px;background:#fff;color:#10233a;box-shadow:0 1px 4px #0006}
+#map.full{position:fixed;inset:0;height:auto;margin:0;border-radius:0;z-index:1000;padding-top:env(safe-area-inset-top)}
+.badge{background:#10233a;color:#ffc928;padding:8px 14px;border-radius:10px;font:800 26px system-ui}
+#map:not(.full) .badge{display:none}
 </style>
 </head>
 <body>
@@ -89,17 +93,53 @@ function dist(a,b){
   const h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
   return 12742000*Math.asin(Math.sqrt(h));
 }
-function show(p){
-  if(!map)return;
-  const ll=[p.lat,p.lng];
-  if(dot)dot.setLatLng(ll);else dot=L.circleMarker(ll,{radius:8,color:'#10233a',fillColor:'#ffc928',fillOpacity:1}).addTo(map);
-  map.setView(ll,Math.max(map.getZoom(),16));
+let follow=true,last=null,casing,ring,first,finishDot,badge,meBtn;
+function control(pos,tag,cls,text,click){
+  const c=L.control({position:pos});let el;
+  c.onAdd=()=>{el=L.DomUtil.create(tag,cls);el.textContent=text;L.DomEvent.disableClickPropagation(el);if(click)el.onclick=()=>click(el);return el};
+  c.addTo(map);return el;
 }
-
+if(map){
+  casing=L.polyline(S.track,{color:'#fff',weight:10}).addTo(map);
+  line.bringToFront();
+  badge=control('topright','div','badge','');
+  control('topright','button','mb','На весь экран',el=>{
+    const full=$('map').classList.toggle('full');
+    el.textContent=full?'Свернуть':'На весь экран';
+    map.invalidateSize();if(last&&follow)map.panTo(last);
+  });
+  meBtn=control('bottomleft','button','mb','К машине',()=>{follow=true;meBtn.hidden=true;if(last)map.setView(last,17)});
+  meBtn.hidden=true;
+  map.on('dragstart',()=>{follow=false;meBtn.hidden=false});
+}
+function show(p,acc){
+  if(!map)return;
+  last=[p.lat,p.lng];
+  if(dot){dot.setLatLng(last);ring.setLatLng(last).setRadius(acc)}
+  else{
+    ring=L.circle(last,{radius:acc,weight:1,color:'#2f7cf6',fillOpacity:.12}).addTo(map);
+    dot=L.circleMarker(last,{radius:9,weight:3,color:'#fff',fillColor:'#2f7cf6',fillOpacity:1}).addTo(map);
+    map.setView(last,17);
+  }
+  if(follow)map.panTo(last);
+}
+function marks(){
+  if(!map||!casing)return;
+  casing.setLatLngs(S.track);line.setLatLngs(S.track);
+  const pts=S.track.flat();
+  const mark=(m,p,color)=>{
+    if(!p){m?.remove();return null}
+    if(m)return m.setLatLng(p);
+    return L.circleMarker(p,{radius:8,weight:3,color:'#fff',fillColor:color,fillOpacity:1}).addTo(map);
+  };
+  first=mark(first,pts[0],'#1f9d55');
+  finishDot=mark(finishDot,S.run?null:pts.at(-1),'#e5484d');
+  badge.textContent=$('cost').textContent;
+}
 function onPos(g){
   const c=g.coords,t=Date.now();
   const p={lat:c.latitude,lng:c.longitude,t};
-  show(p);
+  show(p,c.accuracy);
   const good=c.accuracy<=35;
   $('gps').textContent=`GPS: ${good?'хороший':'слабый сигнал'} (±${Math.round(c.accuracy)} м)`;
   if(!S.run||!good)return;
@@ -173,6 +213,7 @@ function paint(){
   $('time').textContent=`${two(sec/3600)}:${two(sec/60%60)}:${two(sec%60)}`;
   $('spd').textContent=Math.round(S.run?S.speed:0);
   $('jam').textContent=`${two(S.jam/60)}:${two(S.jam%60)}`;
+  marks();
   $('start').disabled=S.run;$('stop').disabled=!S.run;
 }
 
