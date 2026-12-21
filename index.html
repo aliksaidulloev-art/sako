@@ -54,6 +54,9 @@ input:read-only{background:#ffe9a8}
 .car{transition:transform .9s linear}
 .leaflet-zoom-anim .car{transition:transform .25s cubic-bezier(0,0,.25,1)}
 .leaflet-control-scale-line{background:#262d3bcc;color:#d5dbe8;border-color:#d5dbe8}
+h3{font-size:15px;color:var(--y);margin-top:20px;padding-top:12px;border-top:1px solid #ffffff22}
+details.more{background:var(--bg);margin-top:18px}
+label input{flex:none}
 </style>
 </head>
 <body>
@@ -78,19 +81,25 @@ input:read-only{background:#ffe9a8}
 </details>
 <details>
 <summary>Настройки тарифа</summary>
-<div class="btns"><button class="mode" id="out">За городом</button><button class="mode" id="night">Ночной тариф</button></div>
-<label>За 1 км за городом, сомони<input type="number" id="outKm" min="0" step="0.5"></label>
-<label>Посадка, сомони<input type="number" id="base" min="0" step="0.5"></label>
-<label>Км в посадке<input type="number" id="incl" min="0" step="0.5"></label>
-<label>За 1 км, сомони<input type="number" id="perKm" min="0" step="0.5"></label>
-<label>Пробка, сомони/мин<input type="number" id="perMin" min="0" step="0.5"></label>
-<label>Порог пробки, км/ч<input type="number" id="limit" min="1"></label>
-<label>За минуту поездки, сомони<input type="number" id="perTime" min="0" step="0.1"></label>
-<label>Бесплатно в пробке, мин<input type="number" id="freeJam" min="0" step="1"></label>
-<label>Коэффициент спроса<input type="number" id="coef" min="0" step="0.1"></label>
-<label>Ночной коэффициент<input type="number" id="nightK" min="0" step="0.1"></label>
-<label>Шаг суммы, сомони<input type="number" id="round" min="0" step="0.5"></label>
-<p style="color:var(--mut);font-size:13px;margin-top:8px">Изменения действуют со следующей поездки.</p>
+<h3>Режим поездки</h3>
+<div class="btns"><button class="mode" id="out"></button><button class="mode" id="night"></button></div>
+<h3>Основные цены, сомони</h3>
+<label>Посадка<input type="number" inputmode="decimal" id="base" min="0" step="0.5"></label>
+<label>Сколько км входит в посадку<input type="number" inputmode="decimal" id="incl" min="0" step="0.5"></label>
+<label>Каждый следующий км<input type="number" inputmode="decimal" id="perKm" min="0" step="0.5"></label>
+<label>Км за городом<input type="number" inputmode="decimal" id="outKm" min="0" step="0.5"></label>
+<h3>Пробка</h3>
+<label>Минута в пробке, сомони<input type="number" inputmode="decimal" id="perMin" min="0" step="0.5"></label>
+<label>Пробка, если скорость ниже (км/ч)<input type="number" inputmode="decimal" id="limit" min="1" step="1"></label>
+<details class="more">
+<summary>Дополнительно</summary>
+<label>Ночью цены умножать на<input type="number" inputmode="decimal" id="nightK" min="0" step="0.1"></label>
+<label>Все цены умножать на (спрос)<input type="number" inputmode="decimal" id="coef" min="0" step="0.1"></label>
+<label>Минута поездки, сомони<input type="number" inputmode="decimal" id="perTime" min="0" step="0.1"></label>
+<label>Первые минуты пробки бесплатно<input type="number" inputmode="decimal" id="freeJam" min="0" step="1"></label>
+<label>Шаг суммы, сомони<input type="number" inputmode="decimal" id="round" min="0" step="0.5"></label>
+</details>
+<p style="color:var(--mut);font-size:13px;margin-top:12px">Изменения действуют со следующей поездки.</p>
 </details>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -278,7 +287,10 @@ function fields(){
     $(k).value=changed?p[k]:cfg[k];
     $(k).readOnly=!!changed;
   }
-  for(const id of ['out','night'])$(id).setAttribute('aria-pressed',!!cfg[id]);
+  for(const [id,name] of [['out','За городом'],['night','Ночь']]){
+    $(id).setAttribute('aria-pressed',!!cfg[id]);
+    $(id).textContent=name+(cfg[id]?': вкл':': выкл');
+  }
 }
 for(const id of ['out','night'])$(id).onclick=()=>{cfg[id]=!cfg[id];save('taxiCfg',cfg);fields()};
 function history(){
