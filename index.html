@@ -39,6 +39,13 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 #map.full{position:fixed;inset:0;height:auto;margin:0;border-radius:0;z-index:1000;padding-top:env(safe-area-inset-top)}
 .badge{background:#10233a;color:#ffc928;padding:8px 14px;border-radius:10px;font:800 26px system-ui}
 #map:not(.full) .badge{display:none}
+#map{height:55vh;min-height:320px}
+#map.full{height:100%;min-height:0}
+.leaflet-tile{filter:saturate(.55) brightness(1.07) contrast(.95)}
+.car{background:none;border:0}
+.car svg{display:block;transition:transform .4s;filter:drop-shadow(0 2px 3px #0008)}
+.mb{border-radius:24px}
+.mode[aria-pressed=true]{background:var(--y);color:#10233a}
 </style>
 </head>
 <body>
@@ -63,11 +70,18 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 </details>
 <details>
 <summary>Настройки тарифа</summary>
+<div class="btns"><button class="mode" id="out">За городом</button><button class="mode" id="night">Ночной тариф</button></div>
+<label>За 1 км за городом, сомони<input type="number" id="outKm" min="0" step="0.5"></label>
 <label>Посадка, сомони<input type="number" id="base" min="0" step="0.5"></label>
 <label>Км в посадке<input type="number" id="incl" min="0" step="0.5"></label>
 <label>За 1 км, сомони<input type="number" id="perKm" min="0" step="0.5"></label>
 <label>Пробка, сомони/мин<input type="number" id="perMin" min="0" step="0.5"></label>
 <label>Порог пробки, км/ч<input type="number" id="limit" min="1"></label>
+<label>За минуту поездки, сомони<input type="number" id="perTime" min="0" step="0.1"></label>
+<label>Бесплатно в пробке, мин<input type="number" id="freeJam" min="0" step="1"></label>
+<label>Коэффициент спроса<input type="number" id="coef" min="0" step="0.1"></label>
+<label>Ночной коэффициент<input type="number" id="nightK" min="0" step="0.1"></label>
+<label>Округлять вверх до, сомони<input type="number" id="round" min="0" step="0.5"></label>
 <p style="color:var(--mut);font-size:13px;margin-top:8px">Изменения действуют со следующей поездки.</p>
 </details>
 
@@ -76,7 +90,7 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={base:10,incl:3,perKm:3,perMin:1,limit:10};
+const DEF={base:10,incl:3,perKm:3,perMin:1,limit:10,perTime:0,freeJam:0,coef:1,nightK:1.5,round:0,outKm:4,out:false,night:false};
 let cfg={...DEF,...load('taxiCfg',{})};
 const empty=()=>({run:false,start:0,end:0,m:0,jam:0,speed:0,anchor:null,fix:0,acc:0,track:[[]],tariff:{...cfg}});
 let S={...empty(),...load('taxiTrip',{})};
@@ -85,7 +99,7 @@ let watch=null,lock=null,polled=0,map,line,dot;
 if(window.L){
   map=L.map('map').setView([38.5598,68.787],13);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  line=L.polyline(S.track,{color:'#e5484d',weight:5}).addTo(map);
+  line=L.polyline(S.track,{color:'#2b2f36',weight:5}).addTo(map);
 }else $('map').textContent='Карта не загрузилась. Счётчик работает без неё.';
 
 function dist(a,b){
@@ -93,7 +107,7 @@ function dist(a,b){
   const h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
   return 12742000*Math.asin(Math.sqrt(h));
 }
-let follow=true,last=null,casing,ring,first,finishDot,badge,meBtn;
+let heading=0,prev=null,follow=true,last=null,casing,ring,first,finishDot,badge,meBtn;
 function control(pos,tag,cls,text,click){
   const c=L.control({position:pos});let el;
   c.onAdd=()=>{el=L.DomUtil.create(tag,cls);el.textContent=text;L.DomEvent.disableClickPropagation(el);if(click)el.onclick=()=>click(el);return el};
@@ -117,9 +131,19 @@ function show(p,acc){
   last=[p.lat,p.lng];
   if(dot){dot.setLatLng(last);ring.setLatLng(last).setRadius(acc)}
   else{
-    ring=L.circle(last,{radius:acc,weight:1,color:'#2f7cf6',fillOpacity:.12}).addTo(map);
-    dot=L.circleMarker(last,{radius:9,weight:3,color:'#fff',fillColor:'#2f7cf6',fillOpacity:1}).addTo(map);
+    ring=L.circle(last,{radius:acc,weight:0,color:'#ffc928',fillOpacity:.18}).addTo(map);
+    const car='<svg width="30" height="52" viewBox="0 0 30 52"><rect x="3" y="2" width="24" height="48" rx="9" fill="#ffc928" stroke="#222" stroke-width="1.5"/><path d="M7 17q8-5 16 0l-2 7H9zM9 36h12l2 6q-8 3-16 0z" fill="#223"/><rect x="10" y="26" width="10" height="7" rx="2" fill="#fff"/></svg>';
+    dot=L.marker(last,{icon:L.divIcon({className:'car',html:car,iconSize:[30,52],iconAnchor:[15,26]})}).addTo(map);
     map.setView(last,17);
+  }
+  // поворот машины по направлению движения
+  if(!prev)prev=p;
+  else if(dist(prev,p)>Math.max(8,acc*0.6)){
+    const r=Math.PI/180, dl=(p.lng-prev.lng)*r;
+    const b=Math.atan2(Math.sin(dl)*Math.cos(p.lat*r),Math.cos(prev.lat*r)*Math.sin(p.lat*r)-Math.sin(prev.lat*r)*Math.cos(p.lat*r)*Math.cos(dl))/r;
+    heading+=((b-heading)%360+540)%360-180;
+    dot.getElement().firstChild.style.transform=`rotate(${heading}deg)`;
+    prev=p;
   }
   if(follow)map.panTo(last);
 }
@@ -184,8 +208,21 @@ const two=n=>String(Math.floor(n)).padStart(2,'0');
 const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
 const money=n=>n.toFixed(2)+' сомони';
 function parts(){
-  const T=S.tariff, km=S.m/1000;
-  return {km,base:T.base,dist:Math.max(0,km-T.incl)*T.perKm,jam:S.jam/60*T.perMin};
+  const T={...DEF,...S.tariff}, km=S.m/1000;
+  const sec=S.start?((S.run?Date.now():S.end)-S.start)/1000:0;
+  const p={km,base:S.start?T.base:0,dist:Math.max(0,km-T.incl)*T.perKm,
+    jam:Math.max(0,S.jam/60-T.freeJam)*T.perMin,time:sec/60*T.perTime,mult:S.tariff.mult??1};
+  p.raw=(p.base+p.dist+p.jam+p.time)*p.mult;
+  p.sum=T.round>0?Math.ceil(p.raw/T.round-1e-9)*T.round:p.raw;
+  return p;
+}
+function newTariff(){
+  return {...cfg,perKm:cfg.out?cfg.outKm:cfg.perKm,mult:cfg.coef*(cfg.night?cfg.nightK:1)};
+}
+for(const id of ['out','night']){
+  const show=()=>$(id).setAttribute('aria-pressed',!!cfg[id]);
+  show();
+  $(id).onclick=()=>{cfg[id]=!cfg[id];save('taxiCfg',cfg);show()};
 }
 function history(){
   const h=load('taxiHist',[]), day=new Date().toDateString();
@@ -200,13 +237,18 @@ function bill(){
   $('bill').innerHTML='<b>Чек</b>'
     +row(`Посадка (до ${S.tariff.incl} км)`,money(p.base))
     +row(`Километры сверх посадки: ${Math.max(0,p.km-S.tariff.incl).toFixed(2)}`,money(p.dist))
+    +(S.tariff.out?row('Тариф','за городом'):'')
+    +(S.tariff.night?row('Тариф','ночной'):'')
     +row('Пробка',money(p.jam))
-    +row('<b>Итого</b>','<b>'+money(p.base+p.dist+p.jam)+'</b>');
+    +(p.time?row('Время поездки',money(p.time)):'')
+    +(p.mult!==1?row('Коэффициент','×'+p.mult.toFixed(2)):'')
+    +(p.sum-p.raw>0.004?row('Округление',money(p.sum-p.raw)):'')
+    +row('<b>Итого</b>','<b>'+money(p.sum)+'</b>');
 }
 function paint(){
   bill();
   const T=S.tariff, km=S.m/1000;
-  const cost=S.start?T.base+Math.max(0,km-T.incl)*T.perKm+S.jam/60*T.perMin:0;
+  const cost=parts().sum;
   const sec=S.start?((S.run?Date.now():S.end)-S.start)/1000:0;
   $('cost').innerHTML=cost.toFixed(2)+' <small>сомони</small>';
   $('km').textContent=km.toFixed(2);
@@ -231,7 +273,7 @@ setInterval(()=>{
 },1000);
 
 $('start').onclick=()=>{
-  S={...empty(),run:true,start:Date.now()};
+  S={...empty(),run:true,start:Date.now(),tariff:newTariff()};
   if(line)line.setLatLngs(S.track);
   save('taxiTrip',S);gpsOn();awake();paint();
 };
@@ -240,7 +282,7 @@ function finish(){
   S.run=false;S.end=Date.now();S.speed=0;
   lock?.release().catch(()=>{});
   const p=parts(), h=load('taxiHist',[]);
-  h.unshift({date:S.end,km:p.km,sum:p.base+p.dist+p.jam});
+  h.unshift({date:S.end,km:p.km,sum:p.sum});
   save('taxiHist',h.slice(0,100));
   save('taxiTrip',S);paint();history();
 }
@@ -264,6 +306,7 @@ $('reset').onclick=()=>{
   save('taxiTrip',S);paint();
 };
 for(const k in DEF){
+  if(typeof DEF[k]==='boolean')continue;
   $(k).value=cfg[k];
   $(k).onchange=e=>{
     const v=parseFloat(e.target.value);
