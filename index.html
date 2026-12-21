@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#03050c">
-<title>NEO TAXI // Счётчик</title>
+<meta name="theme-color" content="#030711">
+<title>TAXI SYSTEM // PRO TJS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
 
   :root {
-    --bg: #03050c;
+    --bg: #030711;
     --cyan: #00f0ff;
-    --violet: #9d4edd;
-    --green: #00ff9d;
+    --blue: #009dff;
+    --green: #00ff88;
+    --pink: #ff2a85;
     --red: #ff2a5f;
-    --text: #e8fbff;
-    --muted: #6c8aa3;
-    --card: rgba(8, 16, 32, 0.62);
-    --border: rgba(0, 240, 255, 0.24);
+    --purple: #a855f7;
+    --text: #e6faff;
+    --muted: #6ea3be;
+    --panel: rgba(6, 16, 32, 0.86);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,7 +28,7 @@
     margin: 0; padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     min-height: 100dvh;
@@ -35,425 +37,702 @@
 
   body {
     background:
-      radial-gradient(900px 500px at 50% -10%, rgba(0,240,255,0.16), transparent 65%),
-      radial-gradient(700px 450px at 100% 100%, rgba(157,78,221,0.20), transparent 65%),
-      radial-gradient(500px 350px at 0% 80%, rgba(0,255,157,0.08), transparent 60%),
-      var(--bg);
-    padding: 16px 14px 40px;
+      radial-gradient(600px 350px at 50% 12%, rgba(0, 240, 255, 0.15), transparent 70%),
+      radial-gradient(500px 300px at 90% 85%, rgba(168, 85, 247, 0.12), transparent 70%),
+      radial-gradient(400px 250px at 10% 70%, rgba(0, 255, 136, 0.08), transparent 70%),
+      #030711;
+    padding: 10px 12px 26px;
     display: flex;
     justify-content: center;
     position: relative;
   }
 
-  /* Кибер-сетка на фоне */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     background-image:
-      linear-gradient(rgba(0, 240, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
-    background-size: 30px 30px;
-    -webkit-mask-image: radial-gradient(circle at 50% 25%, black 10%, transparent 78%);
-    mask-image: radial-gradient(circle at 50% 25%, black 10%, transparent 78%);
+      linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
     pointer-events: none;
     z-index: 0;
   }
 
   .app {
     width: 100%;
-    max-width: 440px;
+    max-width: 430px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 11px;
     position: relative;
     z-index: 1;
   }
 
-  /* --- Главная HUD-карточка --- */
-  .hero {
-    position: relative;
-    background:
-      linear-gradient(155deg, rgba(0,240,255,0.13), rgba(157,78,221,0.09) 55%, rgba(5,10,22,0.85));
-    border: 1px solid rgba(0, 240, 255, 0.38);
-    border-radius: 22px;
-    padding: 24px 18px 22px;
-    text-align: center;
-    overflow: hidden;
-    box-shadow:
-      0 0 34px rgba(0,240,255,0.14),
-      inset 0 0 28px rgba(157,78,221,0.12);
+  /* --- ШАПКА --- */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 2px 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 34px; height: 34px;
+    color: var(--cyan);
+    filter: drop-shadow(0 0 8px rgba(0,240,255,0.85));
+  }
+  .brand-divider {
+    width: 2px; height: 26px;
+    background: linear-gradient(180deg, transparent, var(--cyan), transparent);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .brand-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #6df4ff;
+    text-shadow: 0 0 12px rgba(0,240,255,0.75);
+  }
+  .brand-pro {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #b57aff;
+    text-shadow: 0 0 10px rgba(168,85,247,0.75);
   }
 
-  /* Уголки HUD */
-  .hero::before, .hero::after {
+  /* --- СТАТУС-БАР GPS --- */
+  .status-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: linear-gradient(90deg, rgba(0,240,255,0.10), rgba(0,20,45,0.75) 50%, rgba(0,240,255,0.10));
+    border-top: 1px solid rgba(0,240,255,0.45);
+    border-bottom: 1px solid rgba(0,240,255,0.45);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+    box-shadow: inset 0 0 14px rgba(0,240,255,0.18);
+  }
+  .gps-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .gps-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ff2a5f;
+    box-shadow: 0 0 10px #ff2a5f;
+  }
+  .gps-dot.ok {
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green), 0 0 22px rgba(0,255,136,0.5);
+  }
+  .gps-online { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.7); }
+  .gps-acc { color: #c6f6ff; font-weight: 600; }
+
+  .status-right { display: flex; align-items: center; gap: 10px; color: var(--cyan); }
+  .signal-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .signal-bars span {
+    width: 3px; background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+    border-radius: 1px;
+  }
+  .signal-bars span:nth-child(1) { height: 5px; }
+  .signal-bars span:nth-child(2) { height: 8px; }
+  .signal-bars span:nth-child(3) { height: 11px; }
+  .signal-bars span:nth-child(4) { height: 14px; }
+  .battery {
+    width: 24px; height: 12px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 3px;
+    position: relative;
+    padding: 1.5px;
+    box-shadow: 0 0 8px rgba(0,240,255,0.5);
+  }
+  .battery::after {
     content: "";
     position: absolute;
-    width: 24px; height: 24px;
-    border: 2px solid var(--cyan);
-    filter: drop-shadow(0 0 6px var(--cyan));
+    right: -4px; top: 2.5px;
+    width: 2.5px; height: 5px;
+    background: var(--cyan);
+    border-radius: 0 1px 1px 0;
   }
-  .hero::before {
-    top: 0; left: 0;
-    border-right: none; border-bottom: none;
-    border-radius: 12px 0 0 0;
-  }
-  .hero::after {
-    bottom: 0; right: 0;
-    border-left: none; border-top: none;
-    border-radius: 0 0 12px 0;
+  .battery-fill {
+    height: 100%; width: 85%;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    border-radius: 1px;
+    box-shadow: 0 0 6px var(--green);
   }
 
-  .hero-scan {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0,240,255,0.03) 0px,
-      rgba(0,240,255,0.03) 1px,
-      transparent 1px,
-      transparent 4px
-    );
-    pointer-events: none;
+  /* --- HUD-РАМКА --- */
+  .hud-frame {
+    position: relative;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--cyan), rgba(0,160,255,0.45), var(--cyan));
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+    filter: drop-shadow(0 0 10px rgba(0,240,255,0.38));
+  }
+  .hud-inner {
+    background: linear-gradient(180deg, #061225 0%, #030a18 100%);
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+    padding: 18px 14px 18px;
+    position: relative;
+    overflow: hidden;
   }
 
-  .hero-label {
+  /* --- ГЛАВНАЯ КАРТОЧКА LIVE FARE METER --- */
+  .hero .hud-inner {
+    padding: 18px 14px 20px;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(0, 240, 255, 0.18), transparent 62%),
+      repeating-linear-gradient(0deg, rgba(0,240,255,0.03) 0px, rgba(0,240,255,0.03) 1px, transparent 1px, transparent 4px),
+      linear-gradient(180deg, #06152c 0%, #030b1a 100%);
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     font-family: 'Orbitron', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     color: var(--cyan);
-    opacity: 0.9;
-    font-weight: 600;
-    text-shadow: 0 0 10px rgba(0,240,255,0.5);
+    text-shadow: 0 0 10px rgba(0,240,255,0.65);
+  }
+  .hero-top .line {
+    width: 34px; height: 1.5px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    opacity: 0.7;
   }
 
-  .hero-cost {
+  .fare-value {
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: 8px;
-    margin: 8px 0 4px;
-    position: relative;
-  }
-
-  .hero-cost .num {
+    margin: 8px 0 2px;
     font-family: 'Orbitron', monospace;
-    font-size: 62px;
+    font-size: 78px;
     line-height: 1;
     font-weight: 900;
+    color: #ffffff;
     letter-spacing: -0.02em;
-    color: #f2feff;
-    text-shadow:
-      0 0 14px rgba(0,240,255,0.85),
-      0 0 34px rgba(0,240,255,0.45),
-      0 0 60px rgba(157,78,221,0.35);
     font-variant-numeric: tabular-nums;
+    text-shadow:
+      0 0 10px #ffffff,
+      0 0 22px var(--cyan),
+      0 0 46px var(--cyan),
+      0 0 80px rgba(0,157,255,0.7);
   }
 
-  .hero-cost .cur {
+  .fare-currency {
+    text-align: center;
     font-family: 'Orbitron', monospace;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
     color: var(--cyan);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    text-shadow: 0 0 12px rgba(0,240,255,0.6);
+    text-shadow: 0 0 14px rgba(0,240,255,0.85);
+    margin-top: 2px;
   }
+  .fare-currency span { color: #c7fbff; font-weight: 600; }
 
-  .hero-sub {
-    font-size: 14px;
-    color: #8fb7cc;
-    margin-top: 4px;
-    min-height: 20px;
+  .fare-sub {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 15.5px;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    color: #b8e8f8;
+    min-height: 22px;
+    letter-spacing: 0.01em;
   }
 
-  /* --- Сетка показателей --- */
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+  /* --- ОКНО КАРТЫ --- */
+  .map-frame {
+    padding: 2px;
+    background: linear-gradient(135deg, var(--cyan), rgba(0,255,136,0.45), var(--cyan));
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    filter: drop-shadow(0 0 10px rgba(0,240,255,0.32));
   }
-
-  .stat {
+  .map-inner {
     position: relative;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px 14px 12px;
+    height: 178px;
+    background: #040d1d;
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
+    overflow: hidden;
+  }
+  #map {
+    width: 100%;
+    height: 100%;
+    background: #07142a;
+    z-index: 1;
+  }
+  .map-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    z-index: 500;
+    padding: 4px 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #9ff7ff;
+    background: rgba(3, 10, 22, 0.82);
+    border: 1px solid rgba(0,240,255,0.45);
+    border-radius: 6px;
+    pointer-events: none;
+    text-shadow: 0 0 8px rgba(0,240,255,0.6);
+  }
+  .map-recenter {
+    position: absolute;
+    bottom: 8px; right: 8px;
+    z-index: 500;
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(0,240,255,0.65);
+    background: rgba(3, 12, 26, 0.85);
+    color: var(--cyan);
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: inset 0 0 18px rgba(0,240,255,0.05);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0,240,255,0.25);
+    backdrop-filter: blur(4px);
+  }
+  .map-recenter:active { transform: scale(0.94); }
+  .map-recenter svg { width: 18px; height: 18px; }
+
+  .map-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    z-index: 2;
   }
 
-  .stat::before {
+  /* Кастомная метка на карте */
+  .taxi-marker-wrap { background: transparent; border: none; }
+  .taxi-marker {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 12px var(--cyan), 0 0 26px rgba(0,240,255,0.8);
+    position: relative;
+  }
+  .taxi-marker::after {
     content: "";
     position: absolute;
-    top: 0; left: 14px; right: 14px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-    opacity: 0.55;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,240,255,0.55);
+    animation: pulseRing 1.8s infinite ease-out;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(1.6); opacity: 0; }
   }
 
-  .stat .label {
-    font-family: 'Orbitron', monospace;
-    font-size: 9.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .stat .value {
-    font-family: 'Orbitron', monospace;
-    font-size: 24px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-    text-shadow: 0 0 12px rgba(0,240,255,0.35);
-  }
-
-  .stat .unit {
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    color: var(--muted);
-    font-weight: 600;
-    margin-left: 3px;
-  }
-
-  .stat.speed .value {
-    color: var(--green);
-    text-shadow: 0 0 14px rgba(0,255,157,0.55);
-  }
-
-  .stat.jam .value {
-    color: var(--red);
-    text-shadow: 0 0 14px rgba(255,42,95,0.55);
-  }
-
-  /* --- Кнопки --- */
-  .controls {
+  /* --- СЕТКА 2x2 --- */
+  .stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 2px;
+  }
+
+  .stat-card {
+    position: relative;
+    padding: 1.8px;
+    clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  }
+  .stat-card.blue {
+    background: linear-gradient(135deg, var(--cyan), rgba(0,130,255,0.55), var(--cyan));
+    filter: drop-shadow(0 0 8px rgba(0,240,255,0.32));
+  }
+  .stat-card.green {
+    background: linear-gradient(135deg, var(--green), rgba(0,190,120,0.5), var(--green));
+    filter: drop-shadow(0 0 8px rgba(0,255,136,0.32));
+  }
+  .stat-card.pink {
+    background: linear-gradient(135deg, var(--pink), rgba(180,20,100,0.55), var(--pink));
+    filter: drop-shadow(0 0 8px rgba(255,42,133,0.34));
+  }
+
+  .stat-inner {
+    background: #040d1d;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    padding: 11px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-card.blue .stat-inner {
+    background: linear-gradient(160deg, rgba(0,110,180,0.28), rgba(4,13,29,0.96) 65%);
+  }
+  .stat-card.green .stat-inner {
+    background: linear-gradient(160deg, rgba(0,150,90,0.26), rgba(4,13,29,0.96) 65%);
+  }
+  .stat-card.pink .stat-inner {
+    background: linear-gradient(160deg, rgba(150,10,80,0.30), rgba(4,13,29,0.96) 65%);
+  }
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .stat-head svg { width: 15px; height: 15px; }
+  .stat-card.blue .stat-head { color: var(--cyan); }
+  .stat-card.green .stat-head { color: var(--green); }
+  .stat-card.pink .stat-head { color: var(--pink); }
+
+  .stat-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px rgba(0,240,255,0.35);
+    white-space: nowrap;
+  }
+  .stat-val .u {
+    font-size: 13px;
+    font-weight: 700;
+    color: #c7effa;
+    margin-left: 3px;
+  }
+  .stat-card.green .stat-val {
+    color: #3dff98;
+    text-shadow: 0 0 12px rgba(0,255,136,0.55);
+  }
+  .stat-card.green .stat-val .u { color: #3dff98; }
+  .stat-card.pink .stat-val {
+    color: #ff387f;
+    text-shadow: 0 0 12px rgba(255,42,133,0.55);
+  }
+
+  /* --- КНОПКИ --- */
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
   .btn {
     appearance: none;
     border: none;
-    padding: 16px 12px;
     font-family: 'Orbitron', monospace;
-    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: transform 0.07s ease, filter 0.15s ease, opacity 0.15s ease;
+    user-select: none;
   }
   .btn:active { transform: scale(0.96); }
-  .btn svg { width: 17px; height: 17px; }
+  .btn svg { width: 18px; height: 18px; }
 
   .btn-start {
-    background: linear-gradient(135deg, #00ff9d, #00c8ff);
-    color: #02120c;
-    box-shadow: 0 0 26px rgba(0,255,157,0.45);
+    padding: 16px 10px;
+    font-size: 19px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #00ff7b 0%, #00ffb3 50%, #00e5ff 100%);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow: 0 0 28px rgba(0,255,150,0.45);
+    text-shadow: 0 1px 6px rgba(0, 40, 30, 0.65);
   }
+  .btn-start svg { fill: #ffffff; filter: drop-shadow(0 0 5px rgba(255,255,255,0.8)); }
 
   .btn-stop {
-    background: linear-gradient(135deg, #ff2a5f, #b5179e);
-    color: #fff;
-    box-shadow: 0 0 26px rgba(255,42,95,0.4);
+    padding: 16px 10px;
+    font-size: 19px;
+    color: #ff7eb3;
+    background: linear-gradient(135deg, rgba(120, 10, 55, 0.72), rgba(40, 5, 20, 0.92));
+    border: 1.5px solid rgba(255, 42, 133, 0.55);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    box-shadow: inset 0 0 16px rgba(255,42,133,0.25), 0 0 16px rgba(255,42,133,0.22);
+  }
+  .btn-stop svg { fill: #ff7eb3; }
+
+  .btn:disabled {
+    opacity: 0.45;
+    filter: grayscale(0.5);
+    cursor: default;
+  }
+  .btn-start:disabled {
+    background: rgba(0, 255, 150, 0.2);
+    border: 1px solid rgba(0,255,150,0.35);
+    color: rgba(255,255,255,0.5);
+    box-shadow: none;
   }
 
   .btn-reset {
-    grid-column: span 2;
-    background: rgba(0, 240, 255, 0.07);
-    color: var(--cyan);
-    border: 1px solid rgba(0, 240, 255, 0.4);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    width: 100%;
+    padding: 13px 12px;
+    font-size: 14px;
+    color: #aef6ff;
+    background: rgba(4, 14, 30, 0.85);
+    border: 1.5px solid rgba(0, 240, 255, 0.55);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+    box-shadow: inset 0 0 14px rgba(0,240,255,0.15);
   }
+  .btn-reset svg { color: var(--cyan); }
 
-  .btn:disabled {
-    opacity: 0.35;
-    filter: grayscale(0.6);
-    cursor: default;
-  }
-
-  /* --- GPS статус --- */
-  .gps {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 4px 0;
-    letter-spacing: 0.04em;
-  }
-
-  .gps .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--muted);
-    box-shadow: 0 0 0 3px rgba(108,138,163,0.15);
-  }
-  .gps.ok .dot {
-    background: var(--green);
-    box-shadow: 0 0 0 3px rgba(0,255,157,0.22), 0 0 12px var(--green);
-  }
-  .gps.bad .dot {
-    background: var(--red);
-    box-shadow: 0 0 0 3px rgba(255,42,95,0.22), 0 0 12px var(--red);
-  }
-
-  /* --- Настройки --- */
-  details.settings {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 4px 14px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  details.settings summary {
+  /* --- НАСТРОЙКИ ТАРИФА --- */
+  details.settings-wrap { width: 100%; }
+  details.settings-wrap summary {
     list-style: none;
     cursor: pointer;
-    padding: 12px 0;
+    padding: 12px 14px;
     font-family: 'Orbitron', monospace;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 13px;
     font-weight: 700;
-    color: var(--cyan);
+    letter-spacing: 0.06em;
+    color: #aef6ff;
+    background: rgba(4, 14, 30, 0.88);
+    border: 1.5px solid rgba(0, 240, 255, 0.48);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    box-shadow: inset 0 0 14px rgba(0,240,255,0.12);
   }
-  details.settings summary::-webkit-details-marker { display: none; }
-  details.settings summary .chev { transition: transform 0.2s ease; color: var(--cyan); }
-  details.settings[open] summary .chev { transform: rotate(180deg); }
+  details.settings-wrap summary::-webkit-details-marker { display: none; }
+  .summary-left { display: flex; align-items: center; gap: 9px; }
+  .summary-left svg { width: 18px; height: 18px; color: var(--cyan); }
+  .summary-chev { transition: transform 0.2s ease; color: var(--cyan); }
+  details.settings-wrap[open] .summary-chev { transform: rotate(180deg); }
 
-  .settings-grid {
+  .settings-panel {
+    margin-top: 8px;
+    padding: 12px;
+    background: rgba(5, 15, 32, 0.92);
+    border: 1px solid rgba(0,240,255,0.32);
+    border-radius: 12px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    padding-bottom: 14px;
   }
-
-  .field { display: flex; flex-direction: column; gap: 5px; }
-
+  .field { display: flex; flex-direction: column; gap: 4px; }
   .field label {
     font-size: 11px;
-    letter-spacing: 0.04em;
+    font-weight: 700;
     text-transform: uppercase;
     color: var(--muted);
-    font-weight: 700;
+    letter-spacing: 0.04em;
   }
-
   .field input {
     width: 100%;
     font-family: 'Orbitron', monospace;
     font-size: 14px;
     font-weight: 700;
-    padding: 10px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(0,240,255,0.25);
-    background: rgba(0, 8, 20, 0.55);
-    color: var(--text);
+    padding: 9px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,240,255,0.35);
+    background: rgba(0, 8, 20, 0.85);
+    color: #ffffff;
     text-align: center;
-    font-variant-numeric: tabular-nums;
-  }
-  .field input:focus {
-    outline: none;
-    border-color: var(--cyan);
-    box-shadow: 0 0 14px rgba(0,240,255,0.25);
   }
 
-  .footer-note {
-    text-align: center;
+  /* --- ФУТЕР --- */
+  .footer-hud {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 2px;
     font-family: 'Orbitron', monospace;
-    font-size: 9px;
+    font-size: 9.5px;
+    font-weight: 700;
     letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #476073;
-    margin-top: 4px;
+    color: #7ad9ef;
+    text-shadow: 0 0 8px rgba(0,240,255,0.5);
   }
+  .footer-line {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--cyan));
+    opacity: 0.65;
+  }
+  .footer-line.right {
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+
+  /* Приглушаем стандартные элементы Leaflet под тёмную тему */
+  .leaflet-container { background: #07142a; font-family: 'Rajdhani', sans-serif; }
+  .leaflet-control-attribution {
+    background: rgba(3, 10, 22, 0.65) !important;
+    color: #6ea3be !important;
+    font-size: 8px !important;
+  }
+  .leaflet-control-attribution a { color: #9ff7ff !important; }
 </style>
 </head>
 <body>
   <div class="app">
 
-    <div class="hero">
-      <div class="hero-scan"></div>
-      <div class="hero-label">Стоимость поездки</div>
-      <div class="hero-cost">
-        <span class="num" id="costNum">0.0</span>
-        <span class="cur">сомони</span>
+    <!-- Шапка -->
+    <div class="top-bar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
+          <path d="M12 26L18 12H46L52 26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="8" y="26" width="48" height="20" rx="6" stroke="currentColor" stroke-width="3.5" fill="rgba(0,240,255,0.12)"/>
+          <circle cx="18" cy="46" r="5" fill="currentColor"/>
+          <circle cx="46" cy="46" r="5" fill="currentColor"/>
+          <rect x="24" y="16" width="16" height="6" rx="2" fill="currentColor"/>
+          <circle cx="19" cy="34" r="2.5" fill="#fff"/>
+          <circle cx="45" cy="34" r="2.5" fill="#fff"/>
+        </svg>
+        <div class="brand-divider"></div>
+        <div class="brand-title">TAXI SYSTEM</div>
       </div>
-      <div class="hero-sub" id="costSub">нажмите «Старт», чтобы начать</div>
+      <div class="brand-pro">PRO // TJS</div>
     </div>
 
-    <div class="stats">
-      <div class="stat">
-        <span class="label">Расстояние</span>
-        <span class="value"><span id="km">0.00</span><span class="unit">км</span></span>
+    <!-- Статус-бар GPS -->
+    <div class="status-bar">
+      <div class="gps-left">
+        <span class="gps-dot ok" id="gpsDot"></span>
+        <span class="gps-online" id="gpsStatus">GPS: ONLINE</span>
+        <span class="gps-acc" id="gpsAcc">· ±8 м</span>
       </div>
-      <div class="stat">
-        <span class="label">Время</span>
-        <span class="value" id="time">00:00:00</span>
-      </div>
-      <div class="stat speed">
-        <span class="label">Скорость</span>
-        <span class="value"><span id="speed">0.0</span><span class="unit">км/ч</span></span>
-      </div>
-      <div class="stat jam">
-        <span class="label">В пробке</span>
-        <span class="value" id="jam">00:00</span>
+      <div class="status-right">
+        <div class="signal-bars"><span></span><span></span><span></span><span></span></div>
+        <div class="battery"><div class="battery-fill"></div></div>
       </div>
     </div>
 
-    <div class="controls">
+    <!-- Главный счётчик LIVE FARE METER -->
+    <div class="hud-frame hero">
+      <div class="hud-inner">
+        <div class="hero-top">
+          <span class="line"></span>
+          <span>LIVE FARE METER</span>
+          <span class="line"></span>
+        </div>
+        <div class="fare-value" id="costNum">10.0</div>
+        <div class="fare-currency">SOMONI <span>· TJS</span></div>
+        <div class="fare-sub" id="costSub">Нажмите «СТАРТ», чтобы начать поездку</div>
+      </div>
+    </div>
+
+    <!-- ОКНО КАРТЫ -->
+    <div class="map-frame">
+      <div class="map-inner">
+        <div id="map"></div>
+        <div class="map-fallback" id="mapFallback">ЗАГРУЗКА КАРТЫ…</div>
+        <div class="map-badge">LIVE MAP // DUSHANBE</div>
+        <button class="map-recenter" id="mapRecenter" title="Центрировать">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Сетка 2x2 -->
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-inner">
+          <div class="stat-head">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
+            <span>DISTANCE</span>
+          </div>
+          <div class="stat-val"><span id="km">0.00</span><span class="u">KM</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card blue">
+        <div class="stat-inner">
+          <div class="stat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+            <span>DURATION</span>
+          </div>
+          <div class="stat-val" id="time">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-inner">
+          <div class="stat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 18a8 8 0 1116 0" stroke-linecap="round"/><path d="M12 14l4-4" stroke-linecap="round"/><circle cx="12" cy="14" r="1.8" fill="currentColor"/></svg>
+            <span>SPEED</span>
+          </div>
+          <div class="stat-val"><span id="speed">0</span><span class="u">KM/Ч</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card pink">
+        <div class="stat-inner">
+          <div class="stat-head">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11h1a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a1.5 1.5 0 01-3 0V17H8v1.5a1.5 1.5 0 01-3 0V17H4a1 1 0 01-1-1v-4a1 1 0 011-1h1zm2.1 0h9.8l-1-3H8.1l-1 3z"/></svg>
+            <span>TRAFFIC</span>
+          </div>
+          <div class="stat-val" id="jam">00:00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Кнопки СТАРТ / СТОП -->
+    <div class="controls-row">
       <button class="btn btn-start" id="start">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        Старт
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        СТАРТ
       </button>
       <button class="btn btn-stop" id="stop" disabled>
-        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-        Стоп
-      </button>
-      <button class="btn btn-reset" id="reset">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
-        </svg>
-        Сброс
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        СТОП
       </button>
     </div>
 
-    <div class="gps" id="gps">
-      <span class="dot"></span>
-      <span id="gpsText">GPS: ожидание…</span>
-    </div>
+    <!-- Кнопка СБРОС -->
+    <button class="btn btn-reset" id="reset">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <path d="M21 3v6h-6"/>
+      </svg>
+      СБРОС ПОЕЗДКИ
+    </button>
 
-    <details class="settings">
+    <!-- Настройки тарифа -->
+    <details class="settings-wrap">
       <summary>
-        <span>Тариф // Настройки</span>
-        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        <span class="summary-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 004.6 8a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V2a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H22a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          НАСТРОЙКИ ТАРИФА
+        </span>
+        <svg class="summary-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </summary>
-      <div class="settings-grid">
+      <div class="settings-panel">
         <div class="field">
           <label>Старт (3 км), с</label>
           <input id="startCost" type="number" inputmode="decimal" min="0" step="1" value="10">
@@ -477,13 +756,18 @@
       </div>
     </details>
 
-    <div class="footer-note">System Online // Safari Active</div>
+    <!-- Футер -->
+    <div class="footer-hud">
+      <span class="footer-line"></span>
+      <span>SYSTEM ONLINE // IOS + ANDROID</span>
+      <span class="footer-line right"></span>
+    </div>
   </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let watchId = null;
 let running = false;
-let pausedByHide = false;
 let lastPos = null;
 let lastPosTime = 0;
 let totalMeters = 0;
@@ -494,8 +778,18 @@ let elapsedMs = 0;
 let timerId = null;
 let wakeLock = null;
 
-// Новые ключи v5, чтобы старые настройки (10 км) не подтягивались
-const STATE_KEY = 'sako_v5_session';
+// --- Карта ---
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+let trackPolyline = null;
+let trackPoints = [];
+let lastKnownLatLng = null;
+let mapReady = false;
+
+const STATE_KEY = 'sako_v9_session';
+
+const DUSHANBE_CENTER = [38.5598, 68.7870];
 
 const $km = document.getElementById('km');
 const $time = document.getElementById('time');
@@ -503,10 +797,13 @@ const $speed = document.getElementById('speed');
 const $jam = document.getElementById('jam');
 const $costNum = document.getElementById('costNum');
 const $costSub = document.getElementById('costSub');
-const $gps = document.getElementById('gps');
-const $gpsText = document.getElementById('gpsText');
+const $gpsDot = document.getElementById('gpsDot');
+const $gpsStatus = document.getElementById('gpsStatus');
+const $gpsAcc = document.getElementById('gpsAcc');
 const $start = document.getElementById('start');
 const $stop = document.getElementById('stop');
+const $mapFallback = document.getElementById('mapFallback');
+const $mapRecenter = document.getElementById('mapRecenter');
 
 const $startCost  = document.getElementById('startCost');
 const $includedKm = document.getElementById('includedKm');
@@ -515,11 +812,11 @@ const $jamSpeed   = document.getElementById('jamSpeed');
 const $jamRate    = document.getElementById('jamRate');
 
 const RATE_FIELDS = {
-  sako_v5_startCost: $startCost,
-  sako_v5_includedKm: $includedKm,
-  sako_v5_kmRate: $kmRate,
-  sako_v5_jamSpeed: $jamSpeed,
-  sako_v5_jamRate: $jamRate,
+  sako_v9_startCost: $startCost,
+  sako_v9_includedKm: $includedKm,
+  sako_v9_kmRate: $kmRate,
+  sako_v9_jamSpeed: $jamSpeed,
+  sako_v9_jamRate: $jamRate,
 };
 
 function numOr(el, fallback) {
@@ -527,6 +824,99 @@ function numOr(el, fallback) {
   return isNaN(n) ? fallback : n;
 }
 
+// --- Инициализация карты ---
+function initMap() {
+  if (typeof L === 'undefined') {
+    $mapFallback.textContent = 'КАРТА НЕДОСТУПНА // НЕТ СЕТИ';
+    return;
+  }
+  map = L.map('map', {
+    zoomControl: false,
+    attributionControl: true,
+    dragging: true,
+    touchZoom: true,
+    doubleClickZoom: true,
+    scrollWheelZoom: false
+  }).setView(DUSHANBE_CENTER, 14);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+    subdomains: 'abcd',
+    attribution: '&copy; OSM &copy; CARTO'
+  }).addTo(map);
+
+  accuracyCircle = L.circle(DUSHANBE_CENTER, {
+    radius: 0,
+    color: '#00f0ff',
+    weight: 1,
+    fillColor: '#00f0ff',
+    fillOpacity: 0.12
+  }).addTo(map);
+
+  const icon = L.divIcon({
+    className: 'taxi-marker-wrap',
+    html: '<div class="taxi-marker"></div>',
+    iconSize: [18, 18],
+    iconAnchor: [9, 9]
+  });
+
+  marker = L.marker(DUSHANBE_CENTER, { icon }).addTo(map);
+
+  trackPolyline = L.polyline([], {
+    color: '#00ff88',
+    weight: 4,
+    opacity: 0.9,
+    lineJoin: 'round',
+    lineCap: 'round'
+  }).addTo(map);
+
+  mapReady = true;
+  $mapFallback.style.display = 'none';
+
+  setTimeout(() => {
+    if (map) map.invalidateSize();
+  }, 250);
+}
+
+function updateMap(lat, lon, accuracy) {
+  lastKnownLatLng = [lat, lon];
+  if (!mapReady || !map || !marker) return;
+
+  const latlng = [lat, lon];
+  marker.setLatLng(latlng);
+  accuracyCircle.setLatLng(latlng);
+  accuracyCircle.setRadius(Math.max(accuracy || 0, 5));
+
+  if (!map._userMoved) {
+    map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
+  } else {
+    // Если пользователь двигал карту вручную, не сбрасываем зум резко,
+    // но показываем метку; центрирование — по кнопке.
+  }
+}
+
+function pushTrackPoint(lat, lon) {
+  trackPoints.push([lat, lon]);
+  if (trackPoints.length > 1500) trackPoints.shift();
+  if (mapReady && trackPolyline) {
+    trackPolyline.setLatLngs(trackPoints);
+  }
+}
+
+function clearTrack() {
+  trackPoints = [];
+  if (mapReady && trackPolyline) trackPolyline.setLatLngs([]);
+}
+
+// Кнопка центрирования
+$mapRecenter.onclick = () => {
+  if (map && lastKnownLatLng) {
+    map._userMoved = false;
+    map.setView(lastKnownLatLng, 16, { animate: true });
+  }
+};
+
+// --- Тарифы ---
 function loadRates() {
   Object.entries(RATE_FIELDS).forEach(([k, el]) => {
     const v = localStorage.getItem(k);
@@ -559,9 +949,16 @@ Object.values(RATE_FIELDS).forEach(el => {
 });
 loadRates();
 
+// --- Сохранение состояния ---
 function saveState() {
+  const trimmedTrack = trackPoints.length > 500
+    ? trackPoints.slice(-500).map(p => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))])
+    : trackPoints.map(p => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))]);
+
   localStorage.setItem(STATE_KEY, JSON.stringify({
-    totalMeters, jamMs, elapsedMs, hasMoved
+    totalMeters, jamMs, elapsedMs, hasMoved, running,
+    trackPoints: trimmedTrack,
+    lastKnownLatLng
   }));
 }
 
@@ -574,9 +971,24 @@ function loadState() {
     jamMs = s.jamMs || 0;
     elapsedMs = s.elapsedMs || 0;
     hasMoved = !!s.hasMoved;
+    lastKnownLatLng = s.lastKnownLatLng || null;
+    if (Array.isArray(s.trackPoints)) {
+      trackPoints = s.trackPoints;
+      if (mapReady && trackPolyline) {
+        trackPolyline.setLatLngs(trackPoints);
+      }
+      if (mapReady && lastKnownLatLng) {
+        marker.setLatLng(lastKnownLatLng);
+        map.setView(lastKnownLatLng, 16);
+      }
+    }
+    if (s.running && (totalMeters > 0 || elapsedMs > 0 || jamMs > 0)) {
+      setTimeout(() => startTracking(), 300);
+    }
   } catch (e) {}
 }
 
+// --- Гео и расчёты ---
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = x => x * Math.PI / 180;
@@ -596,11 +1008,7 @@ function fmtTime(ms) {
   return `${h}:${m}:${sec}`;
 }
 
-// Первые 3 км = 10 сомони. После 3 км — плавно 3 с/км. Пробка плавно 1 с/мин.
 function calcCost() {
-  const started = running || pausedByHide || totalMeters > 0 || elapsedMs > 0 || jamMs > 0;
-  if (!started) return 0;
-
   const startCost  = numOr($startCost, 10);
   const includedKm = numOr($includedKm, 3);
   const kmRate     = numOr($kmRate, 3);
@@ -620,7 +1028,8 @@ function render() {
   $time.textContent = fmtTime(elapsed);
 
   const hours = elapsed / 3600000;
-  $speed.textContent = hours > 0 ? ((totalMeters / 1000) / hours).toFixed(1) : '0.0';
+  const spd = hours > 0 ? ((totalMeters / 1000) / hours) : 0;
+  $speed.textContent = running ? Math.round(spd) : 0;
 
   const js = Math.floor(jamMs / 1000);
   $jam.textContent = String(Math.floor(js / 60)).padStart(2,'0') + ':' + String(js % 60).padStart(2,'0');
@@ -628,34 +1037,31 @@ function render() {
   const cost = calcCost();
   $costNum.textContent = cost.toFixed(1);
 
-  if (running || pausedByHide || cost > 0) {
-    const startCost  = numOr($startCost, 10);
+  if (running) {
     const includedKm = numOr($includedKm, 3);
-    const kmRate     = numOr($kmRate, 3);
-    const km         = totalMeters / 1000;
-    const extraKm    = Math.max(0, km - includedKm);
-    const jamMin     = jamMs / 60000;
+    const km = totalMeters / 1000;
+    const extraKm = Math.max(0, km - includedKm);
+    const jamMin = jamMs / 60000;
 
-    const parts = [`старт ${startCost} с. (до ${includedKm} км)`];
-    if (extraKm >= 0.01) parts.push(`${extraKm.toFixed(2)} км × ${kmRate} с.`);
-    if (jamMin >= 0.01) parts.push(`${jamMin.toFixed(1)} мин пробка`);
-
-    if (running) {
-      $costSub.textContent = parts.join(' + ');
-    } else if (pausedByHide) {
-      $costSub.textContent = 'пауза // safari свернут';
-    } else {
-      $costSub.textContent = 'итог поездки';
-    }
+    const parts = [`до ${includedKm} км: ${numOr($startCost,10)} с.`];
+    if (extraKm >= 0.01) parts.push(`+${extraKm.toFixed(2)} км × ${numOr($kmRate,3)}`);
+    if (jamMin >= 0.01) parts.push(`+${jamMin.toFixed(1)} мин пробка`);
+    $costSub.textContent = parts.join(' · ');
+  } else if (totalMeters > 0 || elapsedMs > 0) {
+    $costSub.textContent = 'Поездка завершена — нажмите «СБРОС» для новой';
   } else {
-    $costSub.textContent = 'нажмите «Старт», чтобы начать';
+    $costSub.textContent = 'Нажмите «СТАРТ», чтобы начать поездку';
   }
 }
 
 function onPosition(pos) {
   const { latitude, longitude, accuracy } = pos.coords;
-  $gps.className = 'gps ok';
-  $gpsText.textContent = `GPS: ONLINE · ±${Math.round(accuracy)} м`;
+  $gpsDot.className = 'gps-dot ok';
+  $gpsStatus.textContent = 'GPS: ONLINE';
+  $gpsAcc.textContent = `· ±${Math.round(accuracy)} м`;
+
+  updateMap(latitude, longitude, accuracy);
+
   if (!running) return;
   if (accuracy > 50) return;
 
@@ -663,6 +1069,8 @@ function onPosition(pos) {
   if (!lastPos) {
     lastPos = { lat: latitude, lon: longitude };
     lastPosTime = now;
+    pushTrackPoint(latitude, longitude);
+    saveState();
     return;
   }
 
@@ -675,6 +1083,12 @@ function onPosition(pos) {
   if (d >= 3) {
     hasMoved = true;
     totalMeters += d;
+    lastPos = { lat: latitude, lon: longitude };
+    lastPosTime = now;
+    pushTrackPoint(latitude, longitude);
+  } else {
+    // Точку времени всё равно обновляем для подсчёта пробки
+    lastPosTime = now;
   }
 
   if (hasMoved) {
@@ -682,15 +1096,14 @@ function onPosition(pos) {
     if (speedKmh < threshold) jamMs += dt;
   }
 
-  lastPos = { lat: latitude, lon: longitude };
-  lastPosTime = now;
   saveState();
   render();
 }
 
-function onError(err) {
-  $gps.className = 'gps bad';
-  $gpsText.textContent = `GPS: ошибка — ${err.message}`;
+function onError() {
+  $gpsDot.className = 'gps-dot';
+  $gpsStatus.textContent = 'GPS: OFFLINE';
+  $gpsAcc.textContent = '· нет сигнала';
 }
 
 async function requestWakeLock() {
@@ -704,7 +1117,6 @@ function startTracking() {
   if (!('geolocation' in navigator)) { alert('Геолокация не поддерживается'); return; }
 
   running = true;
-  pausedByHide = false;
   startTime = Date.now();
   lastPos = null;
   lastPosTime = 0;
@@ -712,16 +1124,18 @@ function startTracking() {
   $stop.disabled = false;
   requestWakeLock();
 
+  clearTrack();
+  saveState();
+
   watchId = navigator.geolocation.watchPosition(
     onPosition, onError,
     { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
   );
   timerId = setInterval(render, 200);
-  saveState();
   render();
 }
 
-function stopTracking(manual = true) {
+function stopTracking() {
   if (!running) return;
   elapsedMs += Date.now() - startTime;
   running = false;
@@ -731,39 +1145,30 @@ function stopTracking(manual = true) {
   if (wakeLock) { wakeLock.release(); wakeLock = null; }
   $start.disabled = false;
   $stop.disabled = true;
-  if (manual) pausedByHide = false;
   saveState();
   render();
 }
 
 $start.onclick = () => startTracking();
-$stop.onclick = () => stopTracking(true);
+$stop.onclick = () => stopTracking();
 
 document.getElementById('reset').onclick = () => {
-  if (running) stopTracking(true);
+  if (running) stopTracking();
   totalMeters = 0;
   elapsedMs = 0;
   jamMs = 0;
   lastPos = null;
   lastPosTime = 0;
   hasMoved = false;
-  pausedByHide = false;
+  clearTrack();
   localStorage.removeItem(STATE_KEY);
   render();
-  $gps.className = 'gps';
-  $gpsText.textContent = 'GPS: ожидание…';
 };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    if (running) {
-      pausedByHide = true;
-      stopTracking(false);
-    }
-    saveState();
-  } else {
+  if (!document.hidden) {
     requestWakeLock();
-    if (pausedByHide) startTracking();
+    if (map) setTimeout(() => map.invalidateSize(), 150);
     render();
   }
 });
@@ -771,6 +1176,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', saveState);
 window.addEventListener('beforeunload', saveState);
 
+// Запуск
+initMap();
 loadState();
 render();
 </script>
