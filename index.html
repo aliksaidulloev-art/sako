@@ -49,6 +49,8 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 .btns .mode{border:2px solid var(--y)}
 .btns .mode[aria-pressed=true]{background:var(--y);color:#10233a}
 input:read-only{background:#ffe9a8}
+#map.sat .leaflet-tile{filter:none}
+#map.dark .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
 </style>
 </head>
 <body>
@@ -101,7 +103,7 @@ let watch=null,lock=null,polled=0,map,line,dot;
 
 if(window.L){
   map=L.map('map').setView([38.5598,68.787],13);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  window.tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   line=L.polyline(S.track,{color:'#2b2f36',weight:5}).addTo(map);
 }else $('map').textContent='Карта не загрузилась. Счётчик работает без неё.';
 
@@ -127,6 +129,20 @@ if(map){
   });
   meBtn=control('bottomleft','button','mb','К машине',()=>{follow=true;meBtn.hidden=true;if(last)map.setView(last,17)});
   meBtn.hidden=true;
+  const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const VIEWS=[['','Схема',OSM,'© OpenStreetMap'],
+    ['sat','Спутник','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','© Esri, Maxar, Earthstar Geographics'],
+    ['dark','Ночная',OSM,'© OpenStreetMap']];
+  let view=load('taxiView',0)%3, viewBtn, credit='© OpenStreetMap';
+  const apply=()=>{
+    const [cls,name,url,by]=VIEWS[view];
+    $('map').classList.remove('sat','dark');if(cls)$('map').classList.add(cls);
+    tiles.setUrl(url);
+    map.attributionControl.removeAttribution(credit).addAttribution(by);credit=by;
+    viewBtn.textContent='Вид: '+name;
+  };
+  viewBtn=control('topleft','button','mb','',()=>{view=(view+1)%3;save('taxiView',view);apply()});
+  apply();
   map.on('dragstart',()=>{follow=false;meBtn.hidden=false});
 }
 function show(p,acc){
