@@ -40,12 +40,15 @@ input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
 .badge{background:#10233a;color:#ffc928;padding:8px 14px;border-radius:10px;font:800 26px system-ui}
 #map:not(.full) .badge{display:none}
 #map{height:55vh;min-height:320px}
-#map.full{height:100%;min-height:0}
+#map.full{position:fixed!important;height:auto;min-height:0}
 .leaflet-tile{filter:saturate(.55) brightness(1.07) contrast(.95)}
 .car{background:none;border:0}
 .car svg{display:block;transition:transform .4s;filter:drop-shadow(0 2px 3px #0008)}
 .mb{border-radius:24px}
 .mode[aria-pressed=true]{background:var(--y);color:#10233a}
+.btns .mode{border:2px solid var(--y)}
+.btns .mode[aria-pressed=true]{background:var(--y);color:#10233a}
+input:read-only{background:#ffe9a8}
 </style>
 </head>
 <body>
@@ -216,14 +219,25 @@ function parts(){
   p.sum=T.round>0?Math.ceil(p.raw/T.round-1e-9)*T.round:p.raw;
   return p;
 }
+// цены с учётом включённых кнопок; обычные цены в cfg не меняются
+function prices(){
+  const k=cfg.night?cfg.nightK:1, r=n=>+(n*k).toFixed(2);
+  return {base:r(cfg.base),perKm:r(cfg.out?cfg.outKm:cfg.perKm),perMin:r(cfg.perMin),perTime:r(cfg.perTime)};
+}
 function newTariff(){
-  return {...cfg,perKm:cfg.out?cfg.outKm:cfg.perKm,mult:cfg.coef*(cfg.night?cfg.nightK:1)};
+  return {...cfg,...prices(),mult:cfg.coef};
 }
-for(const id of ['out','night']){
-  const show=()=>$(id).setAttribute('aria-pressed',!!cfg[id]);
-  show();
-  $(id).onclick=()=>{cfg[id]=!cfg[id];save('taxiCfg',cfg);show()};
+function fields(){
+  const p=prices();
+  for(const k in DEF){
+    if(typeof DEF[k]==='boolean')continue;
+    const changed=(k==='base'||k==='perMin')?cfg.night:k==='perKm'?(cfg.night||cfg.out):k==='perTime'&&cfg.night;
+    $(k).value=changed?p[k]:cfg[k];
+    $(k).readOnly=!!changed;
+  }
+  for(const id of ['out','night'])$(id).setAttribute('aria-pressed',!!cfg[id]);
 }
+for(const id of ['out','night'])$(id).onclick=()=>{cfg[id]=!cfg[id];save('taxiCfg',cfg);fields()};
 function history(){
   const h=load('taxiHist',[]), day=new Date().toDateString();
   const today=h.filter(x=>new Date(x.date).toDateString()===day);
@@ -307,13 +321,13 @@ $('reset').onclick=()=>{
 };
 for(const k in DEF){
   if(typeof DEF[k]==='boolean')continue;
-  $(k).value=cfg[k];
   $(k).onchange=e=>{
     const v=parseFloat(e.target.value);
-    if(v>=0)cfg[k]=v;else e.target.value=cfg[k];
-    save('taxiCfg',cfg);
+    if(v>=0){cfg[k]=v;save('taxiCfg',cfg)}
+    fields();
   };
 }
+fields();
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){if(S.run){gpsOn();awake()}}
   else save('taxiTrip',S);
