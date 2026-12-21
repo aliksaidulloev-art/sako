@@ -1,1185 +1,243 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#030711">
-<title>TAXI SYSTEM // PRO TJS</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Таксометр</title>
+<link rel="manifest" id="mf">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmFiNjk5NjgxLTcyODktNGIzOS04YjRhLWU5MmY2ZDIzY2UyMwAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoy/9Jkwc7BcYUL0AfDLWVeAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6ZTkwYjk5OTktOTY0NC00NTQwLWJmYjEtZjM4Y2NmNzExOTQ4bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaGnI0f2yJZbaC75GqP7OiMoAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIL5wEv7x4F7xZK44W1ZOLUU4OBL7eX4hVZOYaAw6xvn2pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iL6F2ZmzBvji+hj5/B8svkAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggS/F37YOFBdxdEML8OK7BQSvqwuNPC8KswLwmuQTpnJpkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTphYjY5OTY4MS03Mjg5LTRiMzktOGI0YS1lOTJmNmQyM2NlMjMvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo1MDEzNTJjOC04NGZhLTQ1YWMtYTc1NC01NzIwMzI4NTlhMjNyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvnAS/vHgXvFkrjhbVk4tRTg4Evt5fiFVk5hoDDrG+faiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIN3SVVDRl3TKvfU/XGsYh20JAWG3pKd/ywOZfQAtnbTkomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIAGgN+vy1ASHVhviJ8tkdubyKLCDda3I5xB/01Uq+tY1dGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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">
+<meta name="theme-color" content="#10233a">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap');
-
-  :root {
-    --bg: #030711;
-    --cyan: #00f0ff;
-    --blue: #009dff;
-    --green: #00ff88;
-    --pink: #ff2a85;
-    --red: #ff2a5f;
-    --purple: #a855f7;
-    --text: #e6faff;
-    --muted: #6ea3be;
-    --panel: rgba(6, 16, 32, 0.86);
-  }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow-x: hidden;
-  }
-
-  body {
-    background:
-      radial-gradient(600px 350px at 50% 12%, rgba(0, 240, 255, 0.15), transparent 70%),
-      radial-gradient(500px 300px at 90% 85%, rgba(168, 85, 247, 0.12), transparent 70%),
-      radial-gradient(400px 250px at 10% 70%, rgba(0, 255, 136, 0.08), transparent 70%),
-      #030711;
-    padding: 10px 12px 26px;
-    display: flex;
-    justify-content: center;
-    position: relative;
-  }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-    background-size: 28px 28px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .app {
-    width: 100%;
-    max-width: 430px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* --- ШАПКА --- */
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 4px 2px 2px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-icon {
-    width: 34px; height: 34px;
-    color: var(--cyan);
-    filter: drop-shadow(0 0 8px rgba(0,240,255,0.85));
-  }
-  .brand-divider {
-    width: 2px; height: 26px;
-    background: linear-gradient(180deg, transparent, var(--cyan), transparent);
-    box-shadow: 0 0 8px var(--cyan);
-  }
-  .brand-title {
-    font-family: 'Orbitron', monospace;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #6df4ff;
-    text-shadow: 0 0 12px rgba(0,240,255,0.75);
-  }
-  .brand-pro {
-    font-family: 'Orbitron', monospace;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #b57aff;
-    text-shadow: 0 0 10px rgba(168,85,247,0.75);
-  }
-
-  /* --- СТАТУС-БАР GPS --- */
-  .status-bar {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 7px 12px;
-    background: linear-gradient(90deg, rgba(0,240,255,0.10), rgba(0,20,45,0.75) 50%, rgba(0,240,255,0.10));
-    border-top: 1px solid rgba(0,240,255,0.45);
-    border-bottom: 1px solid rgba(0,240,255,0.45);
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
-    box-shadow: inset 0 0 14px rgba(0,240,255,0.18);
-  }
-  .gps-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Orbitron', monospace;
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-  }
-  .gps-dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #ff2a5f;
-    box-shadow: 0 0 10px #ff2a5f;
-  }
-  .gps-dot.ok {
-    background: var(--green);
-    box-shadow: 0 0 12px var(--green), 0 0 22px rgba(0,255,136,0.5);
-  }
-  .gps-online { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.7); }
-  .gps-acc { color: #c6f6ff; font-weight: 600; }
-
-  .status-right { display: flex; align-items: center; gap: 10px; color: var(--cyan); }
-  .signal-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
-  .signal-bars span {
-    width: 3px; background: var(--cyan);
-    box-shadow: 0 0 6px var(--cyan);
-    border-radius: 1px;
-  }
-  .signal-bars span:nth-child(1) { height: 5px; }
-  .signal-bars span:nth-child(2) { height: 8px; }
-  .signal-bars span:nth-child(3) { height: 11px; }
-  .signal-bars span:nth-child(4) { height: 14px; }
-  .battery {
-    width: 24px; height: 12px;
-    border: 1.5px solid var(--cyan);
-    border-radius: 3px;
-    position: relative;
-    padding: 1.5px;
-    box-shadow: 0 0 8px rgba(0,240,255,0.5);
-  }
-  .battery::after {
-    content: "";
-    position: absolute;
-    right: -4px; top: 2.5px;
-    width: 2.5px; height: 5px;
-    background: var(--cyan);
-    border-radius: 0 1px 1px 0;
-  }
-  .battery-fill {
-    height: 100%; width: 85%;
-    background: linear-gradient(90deg, var(--green), var(--cyan));
-    border-radius: 1px;
-    box-shadow: 0 0 6px var(--green);
-  }
-
-  /* --- HUD-РАМКА --- */
-  .hud-frame {
-    position: relative;
-    padding: 2px;
-    background: linear-gradient(135deg, var(--cyan), rgba(0,160,255,0.45), var(--cyan));
-    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
-    filter: drop-shadow(0 0 10px rgba(0,240,255,0.38));
-  }
-  .hud-inner {
-    background: linear-gradient(180deg, #061225 0%, #030a18 100%);
-    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
-    padding: 18px 14px 18px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  /* --- ГЛАВНАЯ КАРТОЧКА LIVE FARE METER --- */
-  .hero .hud-inner {
-    padding: 18px 14px 20px;
-    background:
-      radial-gradient(circle at 50% 48%, rgba(0, 240, 255, 0.18), transparent 62%),
-      repeating-linear-gradient(0deg, rgba(0,240,255,0.03) 0px, rgba(0,240,255,0.03) 1px, transparent 1px, transparent 4px),
-      linear-gradient(180deg, #06152c 0%, #030b1a 100%);
-  }
-  .hero-top {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: 'Orbitron', monospace;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--cyan);
-    text-shadow: 0 0 10px rgba(0,240,255,0.65);
-  }
-  .hero-top .line {
-    width: 34px; height: 1.5px;
-    background: var(--cyan);
-    box-shadow: 0 0 8px var(--cyan);
-    opacity: 0.7;
-  }
-
-  .fare-value {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    margin: 8px 0 2px;
-    font-family: 'Orbitron', monospace;
-    font-size: 78px;
-    line-height: 1;
-    font-weight: 900;
-    color: #ffffff;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    text-shadow:
-      0 0 10px #ffffff,
-      0 0 22px var(--cyan),
-      0 0 46px var(--cyan),
-      0 0 80px rgba(0,157,255,0.7);
-  }
-
-  .fare-currency {
-    text-align: center;
-    font-family: 'Orbitron', monospace;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--cyan);
-    text-shadow: 0 0 14px rgba(0,240,255,0.85);
-    margin-top: 2px;
-  }
-  .fare-currency span { color: #c7fbff; font-weight: 600; }
-
-  .fare-sub {
-    text-align: center;
-    margin-top: 10px;
-    font-size: 15.5px;
-    font-weight: 600;
-    color: #b8e8f8;
-    min-height: 22px;
-    letter-spacing: 0.01em;
-  }
-
-  /* --- ОКНО КАРТЫ --- */
-  .map-frame {
-    padding: 2px;
-    background: linear-gradient(135deg, var(--cyan), rgba(0,255,136,0.45), var(--cyan));
-    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
-    filter: drop-shadow(0 0 10px rgba(0,240,255,0.32));
-  }
-  .map-inner {
-    position: relative;
-    height: 178px;
-    background: #040d1d;
-    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% calc(100% - 13px), calc(100% - 13px) 100%, 13px 100%, 0 calc(100% - 13px), 0 13px);
-    overflow: hidden;
-  }
-  #map {
-    width: 100%;
-    height: 100%;
-    background: #07142a;
-    z-index: 1;
-  }
-  .map-badge {
-    position: absolute;
-    top: 8px; left: 8px;
-    z-index: 500;
-    padding: 4px 8px;
-    font-family: 'Orbitron', monospace;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #9ff7ff;
-    background: rgba(3, 10, 22, 0.82);
-    border: 1px solid rgba(0,240,255,0.45);
-    border-radius: 6px;
-    pointer-events: none;
-    text-shadow: 0 0 8px rgba(0,240,255,0.6);
-  }
-  .map-recenter {
-    position: absolute;
-    bottom: 8px; right: 8px;
-    z-index: 500;
-    width: 34px; height: 34px;
-    border-radius: 9px;
-    border: 1.5px solid rgba(0,240,255,0.65);
-    background: rgba(3, 12, 26, 0.85);
-    color: var(--cyan);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 0 12px rgba(0,240,255,0.25);
-    backdrop-filter: blur(4px);
-  }
-  .map-recenter:active { transform: scale(0.94); }
-  .map-recenter svg { width: 18px; height: 18px; }
-
-  .map-fallback {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 12px;
-    font-family: 'Orbitron', monospace;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    z-index: 2;
-  }
-
-  /* Кастомная метка на карте */
-  .taxi-marker-wrap { background: transparent; border: none; }
-  .taxi-marker {
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: var(--cyan);
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 12px var(--cyan), 0 0 26px rgba(0,240,255,0.8);
-    position: relative;
-  }
-  .taxi-marker::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(0,240,255,0.55);
-    animation: pulseRing 1.8s infinite ease-out;
-  }
-  @keyframes pulseRing {
-    0% { transform: scale(0.6); opacity: 0.9; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-
-  /* --- СЕТКА 2x2 --- */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .stat-card {
-    position: relative;
-    padding: 1.8px;
-    clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
-  }
-  .stat-card.blue {
-    background: linear-gradient(135deg, var(--cyan), rgba(0,130,255,0.55), var(--cyan));
-    filter: drop-shadow(0 0 8px rgba(0,240,255,0.32));
-  }
-  .stat-card.green {
-    background: linear-gradient(135deg, var(--green), rgba(0,190,120,0.5), var(--green));
-    filter: drop-shadow(0 0 8px rgba(0,255,136,0.32));
-  }
-  .stat-card.pink {
-    background: linear-gradient(135deg, var(--pink), rgba(180,20,100,0.55), var(--pink));
-    filter: drop-shadow(0 0 8px rgba(255,42,133,0.34));
-  }
-
-  .stat-inner {
-    background: #040d1d;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-    padding: 11px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .stat-card.blue .stat-inner {
-    background: linear-gradient(160deg, rgba(0,110,180,0.28), rgba(4,13,29,0.96) 65%);
-  }
-  .stat-card.green .stat-inner {
-    background: linear-gradient(160deg, rgba(0,150,90,0.26), rgba(4,13,29,0.96) 65%);
-  }
-  .stat-card.pink .stat-inner {
-    background: linear-gradient(160deg, rgba(150,10,80,0.30), rgba(4,13,29,0.96) 65%);
-  }
-
-  .stat-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'Orbitron', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-  }
-  .stat-head svg { width: 15px; height: 15px; }
-  .stat-card.blue .stat-head { color: var(--cyan); }
-  .stat-card.green .stat-head { color: var(--green); }
-  .stat-card.pink .stat-head { color: var(--pink); }
-
-  .stat-val {
-    font-family: 'Orbitron', monospace;
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 10px rgba(0,240,255,0.35);
-    white-space: nowrap;
-  }
-  .stat-val .u {
-    font-size: 13px;
-    font-weight: 700;
-    color: #c7effa;
-    margin-left: 3px;
-  }
-  .stat-card.green .stat-val {
-    color: #3dff98;
-    text-shadow: 0 0 12px rgba(0,255,136,0.55);
-  }
-  .stat-card.green .stat-val .u { color: #3dff98; }
-  .stat-card.pink .stat-val {
-    color: #ff387f;
-    text-shadow: 0 0 12px rgba(255,42,133,0.55);
-  }
-
-  /* --- КНОПКИ --- */
-  .controls-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .btn {
-    appearance: none;
-    border: none;
-    font-family: 'Orbitron', monospace;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.07s ease, filter 0.15s ease, opacity 0.15s ease;
-    user-select: none;
-  }
-  .btn:active { transform: scale(0.96); }
-  .btn svg { width: 18px; height: 18px; }
-
-  .btn-start {
-    padding: 16px 10px;
-    font-size: 19px;
-    color: #ffffff;
-    background: linear-gradient(90deg, #00ff7b 0%, #00ffb3 50%, #00e5ff 100%);
-    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-    box-shadow: 0 0 28px rgba(0,255,150,0.45);
-    text-shadow: 0 1px 6px rgba(0, 40, 30, 0.65);
-  }
-  .btn-start svg { fill: #ffffff; filter: drop-shadow(0 0 5px rgba(255,255,255,0.8)); }
-
-  .btn-stop {
-    padding: 16px 10px;
-    font-size: 19px;
-    color: #ff7eb3;
-    background: linear-gradient(135deg, rgba(120, 10, 55, 0.72), rgba(40, 5, 20, 0.92));
-    border: 1.5px solid rgba(255, 42, 133, 0.55);
-    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
-    box-shadow: inset 0 0 16px rgba(255,42,133,0.25), 0 0 16px rgba(255,42,133,0.22);
-  }
-  .btn-stop svg { fill: #ff7eb3; }
-
-  .btn:disabled {
-    opacity: 0.45;
-    filter: grayscale(0.5);
-    cursor: default;
-  }
-  .btn-start:disabled {
-    background: rgba(0, 255, 150, 0.2);
-    border: 1px solid rgba(0,255,150,0.35);
-    color: rgba(255,255,255,0.5);
-    box-shadow: none;
-  }
-
-  .btn-reset {
-    width: 100%;
-    padding: 13px 12px;
-    font-size: 14px;
-    color: #aef6ff;
-    background: rgba(4, 14, 30, 0.85);
-    border: 1.5px solid rgba(0, 240, 255, 0.55);
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
-    box-shadow: inset 0 0 14px rgba(0,240,255,0.15);
-  }
-  .btn-reset svg { color: var(--cyan); }
-
-  /* --- НАСТРОЙКИ ТАРИФА --- */
-  details.settings-wrap { width: 100%; }
-  details.settings-wrap summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 12px 14px;
-    font-family: 'Orbitron', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #aef6ff;
-    background: rgba(4, 14, 30, 0.88);
-    border: 1.5px solid rgba(0, 240, 255, 0.48);
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: inset 0 0 14px rgba(0,240,255,0.12);
-  }
-  details.settings-wrap summary::-webkit-details-marker { display: none; }
-  .summary-left { display: flex; align-items: center; gap: 9px; }
-  .summary-left svg { width: 18px; height: 18px; color: var(--cyan); }
-  .summary-chev { transition: transform 0.2s ease; color: var(--cyan); }
-  details.settings-wrap[open] .summary-chev { transform: rotate(180deg); }
-
-  .settings-panel {
-    margin-top: 8px;
-    padding: 12px;
-    background: rgba(5, 15, 32, 0.92);
-    border: 1px solid rgba(0,240,255,0.32);
-    border-radius: 12px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-  }
-  .field input {
-    width: 100%;
-    font-family: 'Orbitron', monospace;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 9px 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(0,240,255,0.35);
-    background: rgba(0, 8, 20, 0.85);
-    color: #ffffff;
-    text-align: center;
-  }
-
-  /* --- ФУТЕР --- */
-  .footer-hud {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 2px;
-    font-family: 'Orbitron', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: #7ad9ef;
-    text-shadow: 0 0 8px rgba(0,240,255,0.5);
-  }
-  .footer-line {
-    flex: 1;
-    height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--cyan));
-    opacity: 0.65;
-  }
-  .footer-line.right {
-    background: linear-gradient(90deg, var(--cyan), transparent);
-  }
-
-  /* Приглушаем стандартные элементы Leaflet под тёмную тему */
-  .leaflet-container { background: #07142a; font-family: 'Rajdhani', sans-serif; }
-  .leaflet-control-attribution {
-    background: rgba(3, 10, 22, 0.65) !important;
-    color: #6ea3be !important;
-    font-size: 8px !important;
-  }
-  .leaflet-control-attribution a { color: #9ff7ff !important; }
+:root{--bg:#10233a;--panel:#19324f;--ink:#f4f7fb;--mut:#9db2ca;--y:#ffc928;--red:#e5484d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;max-width:520px;margin:auto;padding:env(safe-area-inset-top) 12px calc(12px + env(safe-area-inset-bottom))}
+#map{height:30vh;min-height:180px;margin:10px 0;border-radius:12px;background:var(--panel)}
+#cost{text-align:center;font-size:68px;font-weight:800;color:var(--y);font-variant-numeric:tabular-nums}
+#cost small{font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid div{background:var(--panel);border-radius:10px;padding:10px;color:var(--mut);font-size:13px}
+.grid b{display:block;color:var(--ink);font-size:26px;font-variant-numeric:tabular-nums}
+#gps{color:var(--mut);text-align:center;padding:8px;font-size:14px}
+button{border:0;border-radius:12px;padding:18px;font:700 19px system-ui;width:100%;background:var(--panel);color:var(--ink)}
+#start{background:var(--y);color:#10233a}
+#stop{background:var(--red)}
+button:disabled{opacity:.35}
+#reset{grid-column:1/-1;padding:12px;font-size:16px}
+details{margin-top:12px;background:var(--panel);border-radius:10px;padding:12px}
+label{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+input{width:90px;font-size:16px;padding:8px;border-radius:8px;border:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#stop{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#stop.hold{background:linear-gradient(#7d1d22,#7d1d22) left/0 100% no-repeat var(--red);animation:fill 1.5s linear forwards}
+@keyframes fill{to{background-size:100% 100%}}
+.card{margin-top:12px;background:var(--panel);border-radius:10px;padding:12px}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+#clear{margin-top:12px;padding:10px;font-size:14px;background:var(--bg)}
 </style>
 </head>
 <body>
-  <div class="app">
+<div id="map"></div>
+<div id="cost">0.00</div>
+<div id="gps">GPS: не запущен</div>
+<div class="grid">
+<div>Расстояние, км<b id="km"></b></div>
+<div>Время<b id="time"></b></div>
+<div>Скорость, км/ч<b id="spd"></b></div>
+<div>Пробка<b id="jam"></b></div>
+</div>
+<div class="btns">
+<button id="start">СТАРТ</button><button id="stop">СТОП (держать)</button>
+<button id="reset">СБРОС ПОЕЗДКИ</button>
+</div>
+<div class="card" id="bill" hidden></div>
+<details>
+<summary>История поездок</summary>
+<div id="hist"></div>
+<button id="clear">Очистить историю</button>
+</details>
+<details>
+<summary>Настройки тарифа</summary>
+<label>Посадка, сомони<input type="number" id="base" min="0" step="0.5"></label>
+<label>Км в посадке<input type="number" id="incl" min="0" step="0.5"></label>
+<label>За 1 км, сомони<input type="number" id="perKm" min="0" step="0.5"></label>
+<label>Пробка, сомони/мин<input type="number" id="perMin" min="0" step="0.5"></label>
+<label>Порог пробки, км/ч<input type="number" id="limit" min="1"></label>
+<p style="color:var(--mut);font-size:13px;margin-top:8px">Изменения действуют со следующей поездки.</p>
+</details>
 
-    <!-- Шапка -->
-    <div class="top-bar">
-      <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
-          <path d="M12 26L18 12H46L52 26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="8" y="26" width="48" height="20" rx="6" stroke="currentColor" stroke-width="3.5" fill="rgba(0,240,255,0.12)"/>
-          <circle cx="18" cy="46" r="5" fill="currentColor"/>
-          <circle cx="46" cy="46" r="5" fill="currentColor"/>
-          <rect x="24" y="16" width="16" height="6" rx="2" fill="currentColor"/>
-          <circle cx="19" cy="34" r="2.5" fill="#fff"/>
-          <circle cx="45" cy="34" r="2.5" fill="#fff"/>
-        </svg>
-        <div class="brand-divider"></div>
-        <div class="brand-title">TAXI SYSTEM</div>
-      </div>
-      <div class="brand-pro">PRO // TJS</div>
-    </div>
-
-    <!-- Статус-бар GPS -->
-    <div class="status-bar">
-      <div class="gps-left">
-        <span class="gps-dot ok" id="gpsDot"></span>
-        <span class="gps-online" id="gpsStatus">GPS: ONLINE</span>
-        <span class="gps-acc" id="gpsAcc">· ±8 м</span>
-      </div>
-      <div class="status-right">
-        <div class="signal-bars"><span></span><span></span><span></span><span></span></div>
-        <div class="battery"><div class="battery-fill"></div></div>
-      </div>
-    </div>
-
-    <!-- Главный счётчик LIVE FARE METER -->
-    <div class="hud-frame hero">
-      <div class="hud-inner">
-        <div class="hero-top">
-          <span class="line"></span>
-          <span>LIVE FARE METER</span>
-          <span class="line"></span>
-        </div>
-        <div class="fare-value" id="costNum">10.0</div>
-        <div class="fare-currency">SOMONI <span>· TJS</span></div>
-        <div class="fare-sub" id="costSub">Нажмите «СТАРТ», чтобы начать поездку</div>
-      </div>
-    </div>
-
-    <!-- ОКНО КАРТЫ -->
-    <div class="map-frame">
-      <div class="map-inner">
-        <div id="map"></div>
-        <div class="map-fallback" id="mapFallback">ЗАГРУЗКА КАРТЫ…</div>
-        <div class="map-badge">LIVE MAP // DUSHANBE</div>
-        <button class="map-recenter" id="mapRecenter" title="Центрировать">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Сетка 2x2 -->
-    <div class="stats-grid">
-      <div class="stat-card blue">
-        <div class="stat-inner">
-          <div class="stat-head">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
-            <span>DISTANCE</span>
-          </div>
-          <div class="stat-val"><span id="km">0.00</span><span class="u">KM</span></div>
-        </div>
-      </div>
-
-      <div class="stat-card blue">
-        <div class="stat-inner">
-          <div class="stat-head">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
-            <span>DURATION</span>
-          </div>
-          <div class="stat-val" id="time">00:00:00</div>
-        </div>
-      </div>
-
-      <div class="stat-card green">
-        <div class="stat-inner">
-          <div class="stat-head">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 18a8 8 0 1116 0" stroke-linecap="round"/><path d="M12 14l4-4" stroke-linecap="round"/><circle cx="12" cy="14" r="1.8" fill="currentColor"/></svg>
-            <span>SPEED</span>
-          </div>
-          <div class="stat-val"><span id="speed">0</span><span class="u">KM/Ч</span></div>
-        </div>
-      </div>
-
-      <div class="stat-card pink">
-        <div class="stat-inner">
-          <div class="stat-head">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 018.4 5h7.2a2 2 0 011.9 1.5L19 11h1a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a1.5 1.5 0 01-3 0V17H8v1.5a1.5 1.5 0 01-3 0V17H4a1 1 0 01-1-1v-4a1 1 0 011-1h1zm2.1 0h9.8l-1-3H8.1l-1 3z"/></svg>
-            <span>TRAFFIC</span>
-          </div>
-          <div class="stat-val" id="jam">00:00</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Кнопки СТАРТ / СТОП -->
-    <div class="controls-row">
-      <button class="btn btn-start" id="start">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        СТАРТ
-      </button>
-      <button class="btn btn-stop" id="stop" disabled>
-        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-        СТОП
-      </button>
-    </div>
-
-    <!-- Кнопка СБРОС -->
-    <button class="btn btn-reset" id="reset">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-        <path d="M21 3v6h-6"/>
-      </svg>
-      СБРОС ПОЕЗДКИ
-    </button>
-
-    <!-- Настройки тарифа -->
-    <details class="settings-wrap">
-      <summary>
-        <span class="summary-left">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 004.6 8a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V2a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H22a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>
-          </svg>
-          НАСТРОЙКИ ТАРИФА
-        </span>
-        <svg class="summary-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </summary>
-      <div class="settings-panel">
-        <div class="field">
-          <label>Старт (3 км), с</label>
-          <input id="startCost" type="number" inputmode="decimal" min="0" step="1" value="10">
-        </div>
-        <div class="field">
-          <label>Включено в старт, км</label>
-          <input id="includedKm" type="number" inputmode="decimal" min="0" step="0.5" value="3">
-        </div>
-        <div class="field">
-          <label>После 3 км, за 1 км</label>
-          <input id="kmRate" type="number" inputmode="decimal" min="0" step="0.5" value="3">
-        </div>
-        <div class="field">
-          <label>Порог пробки, км/ч</label>
-          <input id="jamSpeed" type="number" inputmode="decimal" min="0" step="1" value="10">
-        </div>
-        <div class="field">
-          <label>Пробка, с/мин</label>
-          <input id="jamRate" type="number" inputmode="decimal" min="0" step="0.5" value="1">
-        </div>
-      </div>
-    </details>
-
-    <!-- Футер -->
-    <div class="footer-hud">
-      <span class="footer-line"></span>
-      <span>SYSTEM ONLINE // IOS + ANDROID</span>
-      <span class="footer-line right"></span>
-    </div>
-  </div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-let watchId = null;
-let running = false;
-let lastPos = null;
-let lastPosTime = 0;
-let totalMeters = 0;
-let jamMs = 0;
-let hasMoved = false;
-let startTime = 0;
-let elapsedMs = 0;
-let timerId = null;
-let wakeLock = null;
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DEF={base:10,incl:3,perKm:3,perMin:1,limit:10};
+let cfg={...DEF,...load('taxiCfg',{})};
+const empty=()=>({run:false,start:0,end:0,m:0,jam:0,speed:0,anchor:null,fix:0,acc:0,track:[[]],tariff:{...cfg}});
+let S={...empty(),...load('taxiTrip',{})};
+let watch=null,lock=null,polled=0,map,line,dot;
 
-// --- Карта ---
-let map = null;
-let marker = null;
-let accuracyCircle = null;
-let trackPolyline = null;
-let trackPoints = [];
-let lastKnownLatLng = null;
-let mapReady = false;
+if(window.L){
+  map=L.map('map').setView([38.5598,68.787],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  line=L.polyline(S.track,{color:'#e5484d',weight:5}).addTo(map);
+}else $('map').textContent='Карта не загрузилась. Счётчик работает без неё.';
 
-const STATE_KEY = 'sako_v9_session';
-
-const DUSHANBE_CENTER = [38.5598, 68.7870];
-
-const $km = document.getElementById('km');
-const $time = document.getElementById('time');
-const $speed = document.getElementById('speed');
-const $jam = document.getElementById('jam');
-const $costNum = document.getElementById('costNum');
-const $costSub = document.getElementById('costSub');
-const $gpsDot = document.getElementById('gpsDot');
-const $gpsStatus = document.getElementById('gpsStatus');
-const $gpsAcc = document.getElementById('gpsAcc');
-const $start = document.getElementById('start');
-const $stop = document.getElementById('stop');
-const $mapFallback = document.getElementById('mapFallback');
-const $mapRecenter = document.getElementById('mapRecenter');
-
-const $startCost  = document.getElementById('startCost');
-const $includedKm = document.getElementById('includedKm');
-const $kmRate     = document.getElementById('kmRate');
-const $jamSpeed   = document.getElementById('jamSpeed');
-const $jamRate    = document.getElementById('jamRate');
-
-const RATE_FIELDS = {
-  sako_v9_startCost: $startCost,
-  sako_v9_includedKm: $includedKm,
-  sako_v9_kmRate: $kmRate,
-  sako_v9_jamSpeed: $jamSpeed,
-  sako_v9_jamRate: $jamRate,
-};
-
-function numOr(el, fallback) {
-  const n = parseFloat(el.value);
-  return isNaN(n) ? fallback : n;
+function dist(a,b){
+  const r=Math.PI/180;
+  const h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lng-a.lng)*r/2)**2;
+  return 12742000*Math.asin(Math.sqrt(h));
+}
+function show(p){
+  if(!map)return;
+  const ll=[p.lat,p.lng];
+  if(dot)dot.setLatLng(ll);else dot=L.circleMarker(ll,{radius:8,color:'#10233a',fillColor:'#ffc928',fillOpacity:1}).addTo(map);
+  map.setView(ll,Math.max(map.getZoom(),16));
 }
 
-// --- Инициализация карты ---
-function initMap() {
-  if (typeof L === 'undefined') {
-    $mapFallback.textContent = 'КАРТА НЕДОСТУПНА // НЕТ СЕТИ';
-    return;
-  }
-  map = L.map('map', {
-    zoomControl: false,
-    attributionControl: true,
-    dragging: true,
-    touchZoom: true,
-    doubleClickZoom: true,
-    scrollWheelZoom: false
-  }).setView(DUSHANBE_CENTER, 14);
+function onPos(g){
+  const c=g.coords,t=Date.now();
+  const p={lat:c.latitude,lng:c.longitude,t};
+  show(p);
+  const good=c.accuracy<=35;
+  $('gps').textContent=`GPS: ${good?'хороший':'слабый сигнал'} (±${Math.round(c.accuracy)} м)`;
+  if(!S.run||!good)return;
+  if(!S.anchor){S.anchor=p;S.fix=S.acc=t;S.track.at(-1).push([p.lat,p.lng]);return paint()}
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; OSM &copy; CARTO'
-  }).addTo(map);
-
-  accuracyCircle = L.circle(DUSHANBE_CENTER, {
-    radius: 0,
-    color: '#00f0ff',
-    weight: 1,
-    fillColor: '#00f0ff',
-    fillOpacity: 0.12
-  }).addTo(map);
-
-  const icon = L.divIcon({
-    className: 'taxi-marker-wrap',
-    html: '<div class="taxi-marker"></div>',
-    iconSize: [18, 18],
-    iconAnchor: [9, 9]
-  });
-
-  marker = L.marker(DUSHANBE_CENTER, { icon }).addTo(map);
-
-  trackPolyline = L.polyline([], {
-    color: '#00ff88',
-    weight: 4,
-    opacity: 0.9,
-    lineJoin: 'round',
-    lineCap: 'round'
-  }).addTo(map);
-
-  mapReady = true;
-  $mapFallback.style.display = 'none';
-
-  setTimeout(() => {
-    if (map) map.invalidateSize();
-  }, 250);
-}
-
-function updateMap(lat, lon, accuracy) {
-  lastKnownLatLng = [lat, lon];
-  if (!mapReady || !map || !marker) return;
-
-  const latlng = [lat, lon];
-  marker.setLatLng(latlng);
-  accuracyCircle.setLatLng(latlng);
-  accuracyCircle.setRadius(Math.max(accuracy || 0, 5));
-
-  if (!map._userMoved) {
-    map.setView(latlng, Math.max(map.getZoom(), 16), { animate: true });
-  } else {
-    // Если пользователь двигал карту вручную, не сбрасываем зум резко,
-    // но показываем метку; центрирование — по кнопке.
-  }
-}
-
-function pushTrackPoint(lat, lon) {
-  trackPoints.push([lat, lon]);
-  if (trackPoints.length > 1500) trackPoints.shift();
-  if (mapReady && trackPolyline) {
-    trackPolyline.setLatLngs(trackPoints);
-  }
-}
-
-function clearTrack() {
-  trackPoints = [];
-  if (mapReady && trackPolyline) trackPolyline.setLatLngs([]);
-}
-
-// Кнопка центрирования
-$mapRecenter.onclick = () => {
-  if (map && lastKnownLatLng) {
-    map._userMoved = false;
-    map.setView(lastKnownLatLng, 16, { animate: true });
-  }
-};
-
-// --- Тарифы ---
-function loadRates() {
-  Object.entries(RATE_FIELDS).forEach(([k, el]) => {
-    const v = localStorage.getItem(k);
-    if (v !== null && v !== '' && !isNaN(parseFloat(v))) el.value = v;
-  });
-  if (!$startCost.value)  $startCost.value = 10;
-  if (!$includedKm.value) $includedKm.value = 3;
-  if (!$kmRate.value)     $kmRate.value = 3;
-}
-
-function saveRates() {
-  Object.entries(RATE_FIELDS).forEach(([k, el]) => {
-    if (el.value !== '' && !isNaN(parseFloat(el.value))) localStorage.setItem(k, el.value);
-  });
-}
-
-Object.values(RATE_FIELDS).forEach(el => {
-  el.addEventListener('input', () => { saveRates(); render(); });
-  el.addEventListener('blur', () => {
-    if (!el.value || isNaN(parseFloat(el.value))) {
-      if (el === $startCost) el.value = 10;
-      else if (el === $includedKm) el.value = 3;
-      else if (el === $kmRate) el.value = 3;
-      else if (el === $jamRate) el.value = 1;
-      else if (el === $jamSpeed) el.value = 10;
-      saveRates();
-      render();
+  const gap=(t-S.fix)/1000, d=dist(S.anchor,p);
+  const moved=d>Math.max(8,c.accuracy*0.6);
+  if(gap>15){
+    // перерыв (фон, блокировка, перезагрузка): считаем по прямой
+    const v=d/gap*3.6;
+    if(v<S.tariff.limit){S.jam+=Math.max(0,t-S.acc)/1000}
+    S.acc=t;S.speed=0;
+    if(moved&&v<180){S.m+=d;S.anchor=p;S.track.at(-1).push([p.lat,p.lng])}
+  }else if(moved){
+    const v=d/Math.max(1,(t-S.anchor.t)/1000)*3.6;
+    if(v<180){
+      S.m+=d;
+      S.speed=c.speed>=0&&c.speed!==null?c.speed*3.6:v;
+      S.anchor=p;S.track.at(-1).push([p.lat,p.lng]);
     }
-  });
+  }else if((c.speed!==null&&c.speed<1)||t-S.anchor.t>6000)S.speed=0;
+  S.fix=t;
+  if(line)line.setLatLngs(S.track);
+  save('taxiTrip',S);paint();
+}
+function onErr(e){
+  $('gps').textContent=e.code===1?'GPS: доступ запрещён. Разрешите геолокацию в настройках браузера.':'GPS: нет сигнала, ждём…';
+}
+const OPT={enableHighAccuracy:true,maximumAge:0,timeout:15000};
+
+function gpsOn(){
+  if(!navigator.geolocation){$('gps').textContent='GPS: не поддерживается';return}
+  if(watch!==null)navigator.geolocation.clearWatch(watch);
+  $('gps').textContent='GPS: поиск спутников…';
+  watch=navigator.geolocation.watchPosition(onPos,onErr,OPT);
+}
+async function awake(){
+  try{if(S.run&&'wakeLock' in navigator&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch(e){}
+}
+
+const two=n=>String(Math.floor(n)).padStart(2,'0');
+const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
+const money=n=>n.toFixed(2)+' сомони';
+function parts(){
+  const T=S.tariff, km=S.m/1000;
+  return {km,base:T.base,dist:Math.max(0,km-T.incl)*T.perKm,jam:S.jam/60*T.perMin};
+}
+function history(){
+  const h=load('taxiHist',[]), day=new Date().toDateString();
+  const today=h.filter(x=>new Date(x.date).toDateString()===day);
+  $('hist').innerHTML=row('<b>Сегодня: '+today.length+' поезд.</b>','<b>'+money(today.reduce((a,x)=>a+x.sum,0))+'</b>')
+    +h.map(x=>row(new Date(x.date).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})+', '+x.km.toFixed(2)+' км',money(x.sum))).join('');
+}
+function bill(){
+  $('bill').hidden=S.run||!S.start;
+  if($('bill').hidden)return;
+  const p=parts();
+  $('bill').innerHTML='<b>Чек</b>'
+    +row(`Посадка (до ${S.tariff.incl} км)`,money(p.base))
+    +row(`Километры сверх посадки: ${Math.max(0,p.km-S.tariff.incl).toFixed(2)}`,money(p.dist))
+    +row('Пробка',money(p.jam))
+    +row('<b>Итого</b>','<b>'+money(p.base+p.dist+p.jam)+'</b>');
+}
+function paint(){
+  bill();
+  const T=S.tariff, km=S.m/1000;
+  const cost=S.start?T.base+Math.max(0,km-T.incl)*T.perKm+S.jam/60*T.perMin:0;
+  const sec=S.start?((S.run?Date.now():S.end)-S.start)/1000:0;
+  $('cost').innerHTML=cost.toFixed(2)+' <small>сомони</small>';
+  $('km').textContent=km.toFixed(2);
+  $('time').textContent=`${two(sec/3600)}:${two(sec/60%60)}:${two(sec%60)}`;
+  $('spd').textContent=Math.round(S.run?S.speed:0);
+  $('jam').textContent=`${two(S.jam/60)}:${two(S.jam%60)}`;
+  $('start').disabled=S.run;$('stop').disabled=!S.run;
+}
+
+setInterval(()=>{
+  if(!S.run)return;
+  const t=Date.now();
+  if(S.anchor&&t-S.fix<15000){
+    if(t-S.anchor.t>6000)S.speed=0;
+    if(S.speed<S.tariff.limit)S.jam+=(t-S.acc)/1000;
+    S.acc=t;
+  }else if(t-polled>5000){
+    polled=t;navigator.geolocation?.getCurrentPosition(onPos,onErr,OPT);
+  }
+  save('taxiTrip',S);paint();
+},1000);
+
+$('start').onclick=()=>{
+  S={...empty(),run:true,start:Date.now()};
+  if(line)line.setLatLngs(S.track);
+  save('taxiTrip',S);gpsOn();awake();paint();
+};
+function finish(){
+  if(!S.run)return;
+  S.run=false;S.end=Date.now();S.speed=0;
+  lock?.release().catch(()=>{});
+  const p=parts(), h=load('taxiHist',[]);
+  h.unshift({date:S.end,km:p.km,sum:p.base+p.dist+p.jam});
+  save('taxiHist',h.slice(0,100));
+  save('taxiTrip',S);paint();history();
+}
+let holdTimer=null;
+const holdStart=()=>{
+  if(!S.run||holdTimer)return;
+  $('stop').classList.add('hold');
+  holdTimer=setTimeout(()=>{holdEnd();navigator.vibrate?.(100);finish()},1500);
+};
+const holdEnd=()=>{clearTimeout(holdTimer);holdTimer=null;$('stop').classList.remove('hold')};
+$('stop').onpointerdown=holdStart;
+for(const ev of ['pointerup','pointercancel','pointerleave','blur','keyup'])$('stop').addEventListener(ev,holdEnd);
+$('stop').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();holdStart()}};
+$('stop').oncontextmenu=e=>e.preventDefault();
+$('clear').onclick=()=>{if(confirm('Удалить всю историю?')){save('taxiHist',[]);history()}};
+$('reset').onclick=()=>{
+  if(!confirm('Обнулить поездку?'))return;
+  S=empty();
+  if(line)line.setLatLngs(S.track);
+  lock?.release().catch(()=>{});
+  save('taxiTrip',S);paint();
+};
+for(const k in DEF){
+  $(k).value=cfg[k];
+  $(k).onchange=e=>{
+    const v=parseFloat(e.target.value);
+    if(v>=0)cfg[k]=v;else e.target.value=cfg[k];
+    save('taxiCfg',cfg);
+  };
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){if(S.run){gpsOn();awake()}}
+  else save('taxiTrip',S);
 });
-loadRates();
-
-// --- Сохранение состояния ---
-function saveState() {
-  const trimmedTrack = trackPoints.length > 500
-    ? trackPoints.slice(-500).map(p => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))])
-    : trackPoints.map(p => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))]);
-
-  localStorage.setItem(STATE_KEY, JSON.stringify({
-    totalMeters, jamMs, elapsedMs, hasMoved, running,
-    trackPoints: trimmedTrack,
-    lastKnownLatLng
-  }));
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STATE_KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    totalMeters = s.totalMeters || 0;
-    jamMs = s.jamMs || 0;
-    elapsedMs = s.elapsedMs || 0;
-    hasMoved = !!s.hasMoved;
-    lastKnownLatLng = s.lastKnownLatLng || null;
-    if (Array.isArray(s.trackPoints)) {
-      trackPoints = s.trackPoints;
-      if (mapReady && trackPolyline) {
-        trackPolyline.setLatLngs(trackPoints);
-      }
-      if (mapReady && lastKnownLatLng) {
-        marker.setLatLng(lastKnownLatLng);
-        map.setView(lastKnownLatLng, 16);
-      }
-    }
-    if (s.running && (totalMeters > 0 || elapsedMs > 0 || jamMs > 0)) {
-      setTimeout(() => startTracking(), 300);
-    }
-  } catch (e) {}
-}
-
-// --- Гео и расчёты ---
-function haversine(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const toRad = x => x * Math.PI / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat/2)**2 +
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-            Math.sin(dLon/2)**2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-function fmtTime(ms) {
-  const s = Math.floor(ms / 1000);
-  const h = String(Math.floor(s / 3600)).padStart(2,'0');
-  const m = String(Math.floor((s % 3600) / 60)).padStart(2,'0');
-  const sec = String(s % 60).padStart(2,'0');
-  return `${h}:${m}:${sec}`;
-}
-
-function calcCost() {
-  const startCost  = numOr($startCost, 10);
-  const includedKm = numOr($includedKm, 3);
-  const kmRate     = numOr($kmRate, 3);
-  const jamRate    = numOr($jamRate, 1);
-
-  const km = totalMeters / 1000;
-  const extraKm = Math.max(0, km - includedKm);
-  const jamMin = jamMs / 60000;
-
-  return startCost + extraKm * kmRate + jamMin * jamRate;
-}
-
-function render() {
-  $km.textContent = (totalMeters / 1000).toFixed(2);
-
-  const elapsed = elapsedMs + (running ? Date.now() - startTime : 0);
-  $time.textContent = fmtTime(elapsed);
-
-  const hours = elapsed / 3600000;
-  const spd = hours > 0 ? ((totalMeters / 1000) / hours) : 0;
-  $speed.textContent = running ? Math.round(spd) : 0;
-
-  const js = Math.floor(jamMs / 1000);
-  $jam.textContent = String(Math.floor(js / 60)).padStart(2,'0') + ':' + String(js % 60).padStart(2,'0');
-
-  const cost = calcCost();
-  $costNum.textContent = cost.toFixed(1);
-
-  if (running) {
-    const includedKm = numOr($includedKm, 3);
-    const km = totalMeters / 1000;
-    const extraKm = Math.max(0, km - includedKm);
-    const jamMin = jamMs / 60000;
-
-    const parts = [`до ${includedKm} км: ${numOr($startCost,10)} с.`];
-    if (extraKm >= 0.01) parts.push(`+${extraKm.toFixed(2)} км × ${numOr($kmRate,3)}`);
-    if (jamMin >= 0.01) parts.push(`+${jamMin.toFixed(1)} мин пробка`);
-    $costSub.textContent = parts.join(' · ');
-  } else if (totalMeters > 0 || elapsedMs > 0) {
-    $costSub.textContent = 'Поездка завершена — нажмите «СБРОС» для новой';
-  } else {
-    $costSub.textContent = 'Нажмите «СТАРТ», чтобы начать поездку';
-  }
-}
-
-function onPosition(pos) {
-  const { latitude, longitude, accuracy } = pos.coords;
-  $gpsDot.className = 'gps-dot ok';
-  $gpsStatus.textContent = 'GPS: ONLINE';
-  $gpsAcc.textContent = `· ±${Math.round(accuracy)} м`;
-
-  updateMap(latitude, longitude, accuracy);
-
-  if (!running) return;
-  if (accuracy > 50) return;
-
-  const now = Date.now();
-  if (!lastPos) {
-    lastPos = { lat: latitude, lon: longitude };
-    lastPosTime = now;
-    pushTrackPoint(latitude, longitude);
-    saveState();
-    return;
-  }
-
-  const d = haversine(lastPos.lat, lastPos.lon, latitude, longitude);
-  const dt = now - lastPosTime;
-  if (dt <= 0) return;
-
-  const speedKmh = (d / 1000) / (dt / 3600000);
-
-  if (d >= 3) {
-    hasMoved = true;
-    totalMeters += d;
-    lastPos = { lat: latitude, lon: longitude };
-    lastPosTime = now;
-    pushTrackPoint(latitude, longitude);
-  } else {
-    // Точку времени всё равно обновляем для подсчёта пробки
-    lastPosTime = now;
-  }
-
-  if (hasMoved) {
-    const threshold = numOr($jamSpeed, 10);
-    if (speedKmh < threshold) jamMs += dt;
-  }
-
-  saveState();
-  render();
-}
-
-function onError() {
-  $gpsDot.className = 'gps-dot';
-  $gpsStatus.textContent = 'GPS: OFFLINE';
-  $gpsAcc.textContent = '· нет сигнала';
-}
-
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
-  } catch (e) {}
-}
-
-function startTracking() {
-  if (running) return;
-  if (!('geolocation' in navigator)) { alert('Геолокация не поддерживается'); return; }
-
-  running = true;
-  startTime = Date.now();
-  lastPos = null;
-  lastPosTime = 0;
-  $start.disabled = true;
-  $stop.disabled = false;
-  requestWakeLock();
-
-  clearTrack();
-  saveState();
-
-  watchId = navigator.geolocation.watchPosition(
-    onPosition, onError,
-    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
-  );
-  timerId = setInterval(render, 200);
-  render();
-}
-
-function stopTracking() {
-  if (!running) return;
-  elapsedMs += Date.now() - startTime;
-  running = false;
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  watchId = null;
-  clearInterval(timerId);
-  if (wakeLock) { wakeLock.release(); wakeLock = null; }
-  $start.disabled = false;
-  $stop.disabled = true;
-  saveState();
-  render();
-}
-
-$start.onclick = () => startTracking();
-$stop.onclick = () => stopTracking();
-
-document.getElementById('reset').onclick = () => {
-  if (running) stopTracking();
-  totalMeters = 0;
-  elapsedMs = 0;
-  jamMs = 0;
-  lastPos = null;
-  lastPosTime = 0;
-  hasMoved = false;
-  clearTrack();
-  localStorage.removeItem(STATE_KEY);
-  render();
-};
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    requestWakeLock();
-    if (map) setTimeout(() => map.invalidateSize(), 150);
-    render();
-  }
-});
-
-window.addEventListener('pagehide', saveState);
-window.addEventListener('beforeunload', saveState);
-
-// Запуск
-initMap();
-loadState();
-render();
+window.addEventListener('pagehide',()=>save('taxiTrip',S));
+paint();history();gpsOn();awake();
+const icon=document.querySelector('link[rel=apple-touch-icon]').href;
+$('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Таксометр',short_name:'Таксометр',start_url:location.href.split('#')[0],display:'standalone',background_color:'#10233a',theme_color:'#10233a',icons:[{src:icon,sizes:'192x192',type:'image/png'}]}));
 </script>
 </body>
 </html>
