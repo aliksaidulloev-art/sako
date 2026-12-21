@@ -57,9 +57,18 @@ input:read-only{background:#ffe9a8}
 h3{font-size:15px;color:var(--y);margin-top:20px;padding-top:12px;border-top:1px solid #ffffff22}
 details.more{background:var(--bg);margin-top:18px}
 label input{flex:none}
+#search{display:flex;gap:8px;margin-top:10px}
+#q{flex:1;width:auto;min-width:0;padding:12px}
+#find{width:auto;padding:0 18px;font-size:16px}
+#found button{display:block;margin-top:6px;padding:12px;font:500 15px system-ui;text-align:left}
+#found p{margin-top:8px;color:var(--mut)}
+#noRoute{margin-top:10px;padding:10px;font-size:15px;background:var(--bg)}
 </style>
 </head>
 <body>
+<div id="search"><input type="search" id="q" enterkeyhint="search" placeholder="Поиск улицы или места" aria-label="Поиск на карте"><button id="find">Найти</button></div>
+<div id="found"></div>
+<div class="card" id="route" hidden></div>
 <div id="map"></div>
 <div id="cost">0.00</div>
 <div id="gps">GPS: не запущен</div>
@@ -159,6 +168,58 @@ async function nightMap(){
     map.removeLayer(tiles);
     map.attributionControl.removeAttribution('© OpenStreetMap').addAttribution('OpenFreeMap © OpenMapTiles © OpenStreetMap');
   }catch(e){}
+}
+let placeDot;
+async function search(){
+  const q=$('q').value.trim(), box=$('found');
+  box.textContent='';
+  if(!q||!map)return;
+  $('q').blur();
+  const note=t=>{box.innerHTML='';const p=document.createElement('p');p.textContent=t;box.append(p)};
+  note('Ищу…');
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tj&accept-language=ru&q='+encodeURIComponent(q));
+    if(!r.ok)throw 0;
+    const list=await r.json();
+    if(!list.length)return note('Ничего не найдено. Попробуйте другое название.');
+    box.textContent='';
+    for(const x of list){
+      const b=document.createElement('button');
+      b.textContent=x.display_name;
+      b.onclick=()=>{
+        const ll=[+x.lat,+x.lon];
+        follow=false;meBtn.hidden=false;box.textContent='';
+        placeDot?.remove();
+        placeDot=L.circleMarker(ll,{radius:10,weight:3,color:'#fff',fillColor:'#a855f7',fillOpacity:1}).addTo(map).bindPopup(document.createTextNode(x.display_name.split(',')[0]));
+        map.setView(ll,17);placeDot.openPopup();
+        route(ll);
+      };
+      box.append(b);
+    }
+  }catch(e){note('Поиск не работает. Проверьте интернет.')}
+}
+$('find').onclick=search;
+$('q').onkeydown=e=>{if(e.key==='Enter')search()};
+let routeLine,routeNo=0;
+function clearRoute(){
+  routeNo++;routeLine?.remove();placeDot?.remove();$('route').hidden=true;
+  follow=true;meBtn.hidden=true;if(last)map.setView(last,17);
+}
+async function route(to){
+  const box=$('route'), no=++routeNo;
+  routeLine?.remove();box.hidden=false;
+  if(!last){box.textContent='Маршрут: ждём сигнал GPS. Выберите место ещё раз чуть позже.';return}
+  box.textContent='Строю маршрут…';
+  try{
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${last[1]},${last[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`);
+    const way=(await r.json()).routes[0];
+    if(no!==routeNo)return;
+    routeLine=L.polyline(way.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#2f9bff',weight:6,opacity:.9}).addTo(map);
+    map.fitBounds(routeLine.getBounds(),{padding:[30,30]});
+    const km=way.distance/1000, min=way.duration/60;
+    box.innerHTML=`<div class="row"><span>${km.toFixed(1)} км, около ${Math.ceil(min)} мин</span></div><button id="noRoute">Убрать маршрут</button>`;
+    $('noRoute').onclick=clearRoute;
+  }catch(e){if(no===routeNo)box.textContent='Не удалось построить маршрут. Проверьте интернет и попробуйте ещё раз.'}
 }
 function control(pos,tag,cls,text,click){
   const c=L.control({position:pos});let el;
