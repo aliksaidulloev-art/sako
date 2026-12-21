@@ -63,10 +63,16 @@ label input{flex:none}
 #found button{display:block;margin-top:6px;padding:12px;font:500 15px system-ui;text-align:left}
 #found p{margin-top:8px;color:var(--mut)}
 #noRoute{margin-top:10px;padding:10px;font-size:15px;background:var(--bg)}
+#found small{display:block;margin-top:2px;color:var(--mut)}
+#qbox{position:relative;flex:1;display:flex;min-width:0}
+#q{padding-right:44px}
+#q::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;background:none;color:#555;font-size:18px}
+#qx[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="search"><input type="search" id="q" enterkeyhint="search" placeholder="Поиск улицы или места" aria-label="Поиск на карте"><button id="find">Найти</button></div>
+<div id="search"><div id="qbox"><input type="search" id="q" enterkeyhint="search" placeholder="Поиск улицы или места" aria-label="Поиск на карте"><button id="qx" aria-label="Стереть" hidden>✕</button></div><button id="find">Найти</button></div>
 <div id="found"></div>
 <div class="card" id="route" hidden></div>
 <div id="map"></div>
@@ -170,36 +176,62 @@ async function nightMap(){
   }catch(e){}
 }
 let placeDot;
-async function search(){
-  const q=$('q').value.trim(), box=$('found');
-  box.textContent='';
-  if(!q||!map)return;
-  $('q').blur();
-  const note=t=>{box.innerHTML='';const p=document.createElement('p');p.textContent=t;box.append(p)};
-  note('Ищу…');
-  try{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=tj&accept-language=ru&q='+encodeURIComponent(q));
-    if(!r.ok)throw 0;
-    const list=await r.json();
-    if(!list.length)return note('Ничего не найдено. Попробуйте другое название.');
-    box.textContent='';
-    for(const x of list){
-      const b=document.createElement('button');
-      b.textContent=x.display_name;
-      b.onclick=()=>{
-        const ll=[+x.lat,+x.lon];
-        follow=false;meBtn.hidden=false;box.textContent='';
-        placeDot?.remove();
-        placeDot=L.circleMarker(ll,{radius:10,weight:3,color:'#fff',fillColor:'#a855f7',fillOpacity:1}).addTo(map).bindPopup(document.createTextNode(x.display_name.split(',')[0]));
-        map.setView(ll,17);placeDot.openPopup();
-        route(ll);
-      };
-      box.append(b);
-    }
-  }catch(e){note('Поиск не работает. Проверьте интернет.')}
+let seek=0,timer;
+function note(t){const p=document.createElement('p');p.textContent=t;$('found').replaceChildren(p)}
+function pick(x){
+  clearTimeout(timer);seek++;
+  const ll=[x.lat,x.lng];
+  follow=false;meBtn.hidden=false;$('found').textContent='';$('q').value=x.name;$('qx').hidden=false;$('q').blur();
+  save('taxiPlaces',[x,...load('taxiPlaces',[]).filter(o=>o.name!==x.name||o.info!==x.info)].slice(0,5));
+  placeDot?.remove();
+  placeDot=L.circleMarker(ll,{radius:10,weight:3,color:'#fff',fillColor:'#a855f7',fillOpacity:1}).addTo(map).bindPopup(document.createTextNode(x.name));
+  map.setView(ll,17);placeDot.openPopup();
+  route(ll);
 }
-$('find').onclick=search;
-$('q').onkeydown=e=>{if(e.key==='Enter')search()};
+function list(items){
+  if(last)items.sort((a,b)=>dist({lat:last[0],lng:last[1]},a)-dist({lat:last[0],lng:last[1]},b));
+  $('found').replaceChildren(...items.map(x=>{
+    const b=document.createElement('button'), name=document.createElement('b'), info=document.createElement('small');
+    name.textContent=x.name;
+    const km=last?(dist({lat:last[0],lng:last[1]},x)/1000).toFixed(1)+' км по прямой. ':'';
+    info.textContent=km+x.info;
+    b.append(name,info);b.onclick=()=>pick(x);
+    return b;
+  }));
+}
+// full=false: быстрые подсказки при вводе, full=true: подробный поиск по кнопке
+async function search(full){
+  clearTimeout(timer);
+  const q=$('q').value.trim(), no=++seek;
+  if(!map)return;
+  if(!q)return list(load('taxiPlaces',[]));
+  if(full){$('q').blur();note('Ищу…')}
+  try{
+    const near=last?`&lat=${last[0]}&lon=${last[1]}`:'';
+    const url=full
+      ?'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=tj&accept-language=ru&q='
+      :`https://photon.komoot.io/api/?limit=6&bbox=67.3,36.6,75.2,41.1${near}&q=`;
+    const r=await fetch(url+encodeURIComponent(q));
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(no!==seek)return;
+    const items=full
+      ?d.map(x=>{const [name,...rest]=x.display_name.split(', ');return {name,info:rest.slice(0,3).join(', '),lat:+x.lat,lng:+x.lon}})
+      :d.features.map(f=>{const p=f.properties,[lng,lat]=f.geometry.coordinates;
+        return {name:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||q,info:[p.name&&p.street,p.district,p.city].filter(Boolean).join(', '),lat,lng}});
+    if(items.length)list(items);
+    else note(full?'Ничего не найдено. Попробуйте другое название.':'Нажмите «Найти» для подробного поиска.');
+  }catch(e){if(no===seek)note('Поиск не работает. Проверьте интернет.')}
+}
+$('find').onclick=()=>search(true);
+$('q').addEventListener('input',()=>{$('qx').hidden=!$('q').value});
+$('qx').onclick=()=>{
+  clearTimeout(timer);seek++;
+  $('q').value='';$('qx').hidden=true;$('found').textContent='';$('q').focus();
+};
+$('q').onkeydown=e=>{if(e.key==='Enter')search(true)};
+$('q').oninput=()=>{clearTimeout(timer);seek++;timer=setTimeout(()=>{const n=$('q').value.trim().length;if(n===0||n>2)search(false)},500)};
+$('q').onfocus=()=>{if(!$('q').value)search(false)};
 let routeLine,routeNo=0;
 function clearRoute(){
   routeNo++;routeLine?.remove();placeDot?.remove();$('route').hidden=true;
